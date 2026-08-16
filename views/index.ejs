@@ -853,7 +853,15 @@ h1{
                         val.toString().trim() !== ''
                     ){
 
-                        let strVal = val.toString().trim();
+                        // buang tag HTML (mis. <span class="text-merah-bold">...</span>)
+                        // yang sudah nempel di data sheet, supaya yang tampil teks bersih
+                        let strVal = val.toString()
+                            .replace(/<[^>]*>/g, '')
+                            .trim();
+
+                        if (strVal === '' || strVal === '-') {
+                            return;
+                        }
 
                         let parseVal = strVal
                             .replace(/½/g, '.5')
@@ -871,7 +879,7 @@ h1{
                             lowStockPack.push({
                                 nama: p.nama,
                                 ukuran: ukuran,
-                                val: val,
+                                val: strVal,
                                 kelas: (angka <= 2.5) ? 'merah' : 'kuning'
                             });
                         }
