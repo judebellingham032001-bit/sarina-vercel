@@ -327,6 +327,146 @@ h1{
     letter-spacing:1px;
 }
 
+/* =========================================
+   STOK MENIPIS - KEMASAN
+========================================= */
+
+.lowstock-card{
+    background:white;
+    border:1px solid #fecdd3;
+    border-radius:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.05);
+    margin:0 auto 12px;
+    max-width:760px;
+    width:100%;
+    overflow:hidden;
+}
+
+.lowstock-header{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 12px;
+    background:#fff1f2;
+    border-bottom:1px solid #ffe4e6;
+}
+
+.lowstock-title{
+    font-weight:800;
+    color:#e11d48;
+    font-size:.66rem;
+}
+
+.lowstock-count{
+    background:#e11d48;
+    color:white;
+    font-size:.55rem;
+    font-weight:800;
+    padding:2px 7px;
+    border-radius:50px;
+}
+
+.lowstock-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+}
+
+.lowstock-col{
+    padding:4px 10px;
+}
+
+.lowstock-col:first-child{
+    border-right:1px solid #f1f5f9;
+}
+
+.lowstock-empty{
+    font-size:.58rem;
+    color:#cbd5e1;
+    font-style:italic;
+    padding:6px 0;
+    display:block;
+}
+
+.lowstock-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:8px;
+    padding:6px 0;
+    border-bottom:1px solid #f1f5f9;
+}
+
+.lowstock-row:last-child{
+    border-bottom:none;
+}
+
+.lowstock-left{
+    display:flex;
+    align-items:flex-start;
+    gap:6px;
+    min-width:0;
+}
+
+.lowstock-dot{
+    font-size:.5rem;
+    margin-top:3px;
+    flex-shrink:0;
+}
+
+.lowstock-name{
+    font-size:.62rem;
+    font-weight:700;
+    color:#334155;
+    line-height:1.3;
+    word-break:break-word;
+}
+
+.lowstock-size{
+    font-size:.5rem;
+    color:#94a3b8;
+    font-weight:600;
+    margin-top:1px;
+}
+
+.lowstock-value{
+    font-size:.6rem;
+    font-weight:800;
+    flex-shrink:0;
+    white-space:nowrap;
+    padding-top:1px;
+}
+
+.lowstock-value.merah{
+    color:#dc2626;
+}
+
+.lowstock-value.kuning{
+    color:#d97706;
+}
+
+/* SEARCH KEMASAN */
+.search-pack-wrap{
+    max-width:760px;
+    margin:0 auto 12px;
+    padding:0 2px;
+}
+
+#searchPack{
+    border-radius:10px;
+    border:1px solid #e2e8f0;
+    font-size:.68rem;
+    padding:8px 12px;
+}
+
+#searchPack:focus{
+    box-shadow:0 0 0 .2rem rgba(37,99,235,.15);
+    border-color:#2563eb;
+}
+
+#packEmptyMsg{
+    font-size:.65rem;
+}
+
 /* MOBILE */
 @media(max-width:576px){
 
@@ -355,6 +495,18 @@ h1{
 
     h1{
         font-size:1rem !important;
+    }
+
+    .lowstock-name{
+        font-size:.58rem;
+    }
+
+    .lowstock-size{
+        font-size:.48rem;
+    }
+
+    .lowstock-value{
+        font-size:.56rem;
     }
 
 }
@@ -680,6 +832,131 @@ h1{
             </small>
         </div>
 
+        <%
+        /* ==========================================
+           HITUNG STOK MENIPIS KEMASAN (<= 3)
+           lalu dibagi 2 kolom rata jumlah (bukan abjad)
+        ========================================== */
+        let lowStockPack = [];
+
+        if (typeof packagingAll !== 'undefined' && packagingAll) {
+
+            packagingAll.forEach(p => {
+
+                p.listVarian.forEach((val, i) => {
+
+                    let ukuran = packHeaders[i];
+
+                    if(
+                        val &&
+                        val.toString().trim() !== '-' &&
+                        val.toString().trim() !== ''
+                    ){
+
+                        let strVal = val.toString().trim();
+
+                        let parseVal = strVal
+                            .replace(/½/g, '.5')
+                            .replace(/¼/g, '.25')
+                            .replace(/¾/g, '.75');
+
+                        let cleanVal =
+                            parseVal.replace(/[^0-9.]/g, '');
+
+                        let angka =
+                            parseFloat(cleanVal);
+
+                        if (!isNaN(angka) && angka <= 3) {
+
+                            lowStockPack.push({
+                                nama: p.nama,
+                                ukuran: ukuran,
+                                val: val,
+                                kelas: (angka <= 2.5) ? 'merah' : 'kuning'
+                            });
+                        }
+                    }
+
+                });
+
+            });
+        }
+
+        let tengahPack = Math.ceil(lowStockPack.length / 2);
+        let lowStockPackKiri = lowStockPack.slice(0, tengahPack);
+        let lowStockPackKanan = lowStockPack.slice(tengahPack);
+        %>
+
+        <% if (lowStockPack.length > 0) { %>
+
+        <div class="lowstock-card">
+
+            <div class="lowstock-header">
+                <span>🚨</span>
+                <span class="lowstock-title">Stok Menipis</span>
+                <span class="lowstock-count"><%= lowStockPack.length %></span>
+            </div>
+
+            <div class="lowstock-grid">
+
+                <!-- KOLOM KIRI -->
+                <div class="lowstock-col">
+                    <% lowStockPackKiri.forEach(item => { %>
+                    <div class="lowstock-row">
+                        <div class="lowstock-left">
+                            <span class="lowstock-dot">
+                                <%= item.kelas === 'merah' ? '🔴' : '🟡' %>
+                            </span>
+                            <div>
+                                <div class="lowstock-name"><%= item.nama %></div>
+                                <div class="lowstock-size"><%= item.ukuran %></div>
+                            </div>
+                        </div>
+                        <span class="lowstock-value <%= item.kelas %>">
+                            <%= item.val %>
+                        </span>
+                    </div>
+                    <% }) %>
+                </div>
+
+                <!-- KOLOM KANAN -->
+                <div class="lowstock-col">
+                    <% if (lowStockPackKanan.length === 0) { %>
+                        <span class="lowstock-empty">-</span>
+                    <% } %>
+                    <% lowStockPackKanan.forEach(item => { %>
+                    <div class="lowstock-row">
+                        <div class="lowstock-left">
+                            <span class="lowstock-dot">
+                                <%= item.kelas === 'merah' ? '🔴' : '🟡' %>
+                            </span>
+                            <div>
+                                <div class="lowstock-name"><%= item.nama %></div>
+                                <div class="lowstock-size"><%= item.ukuran %></div>
+                            </div>
+                        </div>
+                        <span class="lowstock-value <%= item.kelas %>">
+                            <%= item.val %>
+                        </span>
+                    </div>
+                    <% }) %>
+                </div>
+
+            </div>
+
+        </div>
+
+        <% } %>
+
+        <!-- SEARCH KEMASAN -->
+        <div class="search-pack-wrap">
+            <input type="text"
+                id="searchPack"
+                class="form-control form-control-sm"
+                placeholder="🔍 Cari nama produk kemasan..."
+                oninput="filterPackaging()">
+        </div>
+
         <div class="card-main mx-auto"
              style="
             max-width:760px;
@@ -794,7 +1071,7 @@ h1{
                         });
                 %>
 
-                <tr>
+                <tr class="row-pack" data-nama="<%= p.nama.toLowerCase() %>">
 
                     <td class="fw-bold text-uppercase align-middle text-center"
                         style="
@@ -835,6 +1112,12 @@ h1{
                 </tbody>
 
             </table>
+
+            <div id="packEmptyMsg"
+                class="text-center text-muted py-3"
+                style="display:none;">
+                Produk kemasan tidak ditemukan.
+            </div>
 
         </div>
 
@@ -949,6 +1232,40 @@ function filterData(tableId, monthId, yearId){
             ? ""
             : "none";
     });
+}
+
+/* SEARCH PRODUK KEMASAN */
+function filterPackaging(){
+
+    const keyword =
+        document.getElementById('searchPack').value
+            .toLowerCase().trim();
+
+    const rows =
+        document.querySelectorAll('#packaging .row-pack');
+
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+
+        const nama =
+            row.getAttribute('data-nama') || '';
+
+        const cocok =
+            nama.includes(keyword);
+
+        row.style.display = cocok ? '' : 'none';
+
+        if(cocok) visibleCount++;
+    });
+
+    const emptyMsg =
+        document.getElementById('packEmptyMsg');
+
+    if(emptyMsg){
+        emptyMsg.style.display =
+            (visibleCount === 0) ? 'block' : 'none';
+    }
 }
 
 /* EFEK KLIK STOK PRODUK */
