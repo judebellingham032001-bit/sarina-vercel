@@ -349,7 +349,7 @@ h1{
 }
 
 /* =========================================
-   CARD SUMMARY STOK PRODUK (PERHATIAN STOK)
+   CARD SUMMARY STOK PRODUK (RINGKASAN STOK)
 ========================================= */
 
 .prod-stock-card{
@@ -391,12 +391,12 @@ h1{
 }
 
 .prod-stock-col:first-child{
-    border-right:1px solid #f1f5f9;
-    background:#fff5f5;
+    border-right:1px solid #e2e8f0;
+    background:#fafafa;
 }
 
 .prod-stock-col:last-child{
-    background:#fffbeb;
+    background:#fafafa;
 }
 
 .prod-col-title{
@@ -434,8 +434,19 @@ h1{
     justify-content:space-between;
     align-items:center;
     gap:8px;
-    padding:4px 0;
-    border-bottom:1px solid rgba(0,0,0,.05);
+    padding:5px 8px;
+    border-radius:6px;
+    margin-bottom:2px;
+    border-bottom:1px solid rgba(0,0,0,.03);
+}
+
+/* SELANG SELING BARIS PRODUK */
+.prod-stock-row:nth-child(odd) {
+    background: #ffffff;
+}
+
+.prod-stock-row:nth-child(even) {
+    background: #f1f5f9;
 }
 
 .prod-stock-row:last-child{
@@ -503,11 +514,12 @@ h1{
 }
 
 .lowstock-col{
-    padding:4px 10px;
+    padding:6px;
+    background:#fafafa;
 }
 
 .lowstock-col:first-child{
-    border-right:1px solid #f1f5f9;
+    border-right:1px solid #e2e8f0;
 }
 
 .lowstock-empty{
@@ -523,8 +535,19 @@ h1{
     justify-content:space-between;
     align-items:flex-start;
     gap:8px;
-    padding:6px 0;
-    border-bottom:1px solid #f1f5f9;
+    padding:6px 8px;
+    border-radius:6px;
+    margin-bottom:2px;
+    border-bottom:1px solid rgba(0,0,0,.03);
+}
+
+/* SELANG SELING BARIS KEMASAN */
+.lowstock-row:nth-child(odd) {
+    background: #ffffff;
+}
+
+.lowstock-row:nth-child(even) {
+    background: #f1f5f9;
 }
 
 .lowstock-row:last-child{
@@ -779,7 +802,7 @@ h1{
         <% if (prodHabis.length > 0 || prodMenipis.length > 0) { %>
         <div class="prod-stock-card">
             <div class="prod-stock-header">
-                <span class="prod-stock-title">📢 RINGKASAN STOK PRODUK</span>
+                <span class="prod-stock-title">📊 RINGKASAN STOK PRODUK</span>
             </div>
 
             <div class="prod-stock-grid">
