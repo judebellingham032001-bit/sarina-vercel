@@ -772,8 +772,7 @@ h1{
 
         <%
         /* ==========================================
-           HITUNG PRODUK HABIS (<=0) & MENIPIS (< 3)
-           Khusus Stok Produk: low stock murni < 3
+           HITUNG PRODUK HABIS (<=0) & MENIPIS (< 3 ATAU MENGANDUNG "KG")
         ========================================== */
         let prodHabis = [];
         let prodMenipis = [];
@@ -781,6 +780,10 @@ h1{
         if (typeof stocks !== 'undefined' && stocks) {
             stocks.forEach(s => {
                 let rawQty = s.display ? s.display.toString().trim() : "0";
+                
+                // Cek apakah ada teks "kg" (case-insensitive, e.g. kg, Kg, KG, 7kg, 10 Kg)
+                let isKg = /kg/i.test(rawQty);
+
                 let qtyFix = rawQty
                     .replace(/½/g, '.5')
                     .replace(/¼/g, '.25')
@@ -790,9 +793,10 @@ h1{
                 let qtyNum = parseFloat(qtyFix);
                 if (isNaN(qtyNum)) qtyNum = 0;
 
-                if (qtyNum <= 0) {
+                if (qtyNum <= 0 && !isKg) {
                     prodHabis.push({ nama: s.nama, display: s.display || '0' });
-                } else if (qtyNum < 3) {
+                } else if (qtyNum < 3 || isKg) {
+                    // Jika < 3 ATAU ada tulisan KG, otomatis masuk ke Stok Menipis
                     prodMenipis.push({ nama: s.nama, display: s.display });
                 }
             });
@@ -825,10 +829,10 @@ h1{
                     <% } %>
                 </div>
 
-                <!-- KOLOM KANAN: STOK MENIPIS (< 3) -->
+                <!-- KOLOM KANAN: STOK MENIPIS (< 3 ATAU KG) -->
                 <div class="prod-stock-col">
                     <div class="prod-col-title kuning">
-                        <span>🟡 STOK MENIPIS (< 3)</span>
+                        <span>🟡 STOK MENIPIS</span>
                         <span class="prod-badge-count kuning"><%= prodMenipis.length %></span>
                     </div>
 
@@ -890,6 +894,7 @@ h1{
 
                         <%
                             let rawQty = s.display ? s.display.toString().trim() : "0";
+                            let isKg = /kg/i.test(rawQty);
 
                             // convert pecahan unicode
                             let qtyFix = rawQty
@@ -905,13 +910,13 @@ h1{
                             if(isNaN(qtyNum)) qtyNum = 0;
                         %>
 
-                        <% if(qtyNum <= 0){ %>
+                        <% if(qtyNum <= 0 && !isKg){ %>
 
                             <span class="badge-status bg-out">
                                 HABIS
                             </span>
 
-                        <% } else if(qtyNum < 3){ %>
+                        <% } else if(qtyNum < 3 || isKg){ %>
 
                             <span class="badge-status bg-low">
                                 LOW
@@ -1087,8 +1092,7 @@ h1{
 
         <%
         /* ==========================================
-           HITUNG STOK MENIPIS KEMASAN (<= 3)
-           Kembali menggunakan standard <= 3
+           HITUNG STOK MENIPIS KEMASAN (<= 3 ATAU MENGANDUNG "KG")
         ========================================== */
         let lowStockPack = [];
 
@@ -1114,6 +1118,8 @@ h1{
                             return;
                         }
 
+                        let isKg = /kg/i.test(strVal);
+
                         let parseVal = strVal
                             .replace(/½/g, '.5')
                             .replace(/¼/g, '.25')
@@ -1125,13 +1131,13 @@ h1{
                         let angka =
                             parseFloat(cleanVal);
 
-                        if (!isNaN(angka) && angka <= 3) {
+                        if ((!isNaN(angka) && angka <= 3) || isKg) {
 
                             lowStockPack.push({
                                 nama: p.nama,
                                 ukuran: ukuran,
                                 val: strVal,
-                                kelas: (angka <= 2.5) ? 'merah' : 'kuning'
+                                kelas: (angka <= 2.5 && !isKg) ? 'merah' : 'kuning'
                             });
                         }
                     }
@@ -1263,6 +1269,7 @@ h1{
                                 let kelas = 'stok-ijo';
 
                                 let strVal = val.toString().trim();
+                                let isKg = /kg/i.test(strVal);
 
                                 let parseVal = strVal
                                     .replace(/½/g, '.5')
@@ -1275,7 +1282,9 @@ h1{
                                 let angka =
                                     parseFloat(cleanVal);
 
-                                if (!isNaN(angka)) {
+                                if (isKg) {
+                                    kelas = 'stok-kuning';
+                                } else if (!isNaN(angka)) {
 
                                     if (angka <= 2.5) {
 
