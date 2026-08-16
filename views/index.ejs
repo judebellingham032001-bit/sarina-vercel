@@ -349,14 +349,14 @@ h1{
 }
 
 /* =========================================
-   CARD SUMMARY STOK PRODUK (HABIS & MENIPIS)
+   CARD SUMMARY STOK PRODUK (PERHATIAN STOK)
 ========================================= */
 
 .prod-stock-card{
     background:white;
     border:1px solid #cbd5e1;
     border-radius:12px;
-    box-shadow:0 1px 3px rgba(0,0,0,.05);
+    box-shadow:0 2px 5px rgba(0,0,0,.04);
     margin:0 auto 12px;
     max-width:900px;
     width:100%;
@@ -364,15 +364,21 @@ h1{
 }
 
 .prod-stock-header{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:8px 12px;
-    background:#f8fafc;
+    text-align:center;
+    padding:10px 14px;
+    background:linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
     border-bottom:1px solid #e2e8f0;
+}
+
+.prod-stock-title{
+    font-size:.7rem;
     font-weight:800;
-    font-size:.66rem;
-    color:#334155;
+    color:#0f172a;
+    letter-spacing:.8px;
+    text-transform:uppercase;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
 }
 
 .prod-stock-grid{
@@ -647,6 +653,10 @@ h1{
         font-size:.55rem;
     }
 
+    .prod-stock-title{
+        font-size:.62rem;
+    }
+
 }
 
 /* =========================================
@@ -769,7 +779,7 @@ h1{
         <% if (prodHabis.length > 0 || prodMenipis.length > 0) { %>
         <div class="prod-stock-card">
             <div class="prod-stock-header">
-                <span>⚠️ PERHATIAN STOK PRODUK</span>
+                <span class="prod-stock-title">📢 PERHATIAN STOK PRODUK</span>
             </div>
 
             <div class="prod-stock-grid">
