@@ -727,7 +727,7 @@ h1{
 
     </div>
 
-    <!-- STOCK -->
+    <!-- STOCK PRODUK -->
     <div id="stocks" class="content-section active">
 
         <div class="text-center mb-3">
@@ -739,7 +739,8 @@ h1{
 
         <%
         /* ==========================================
-           HITUNG PRODUK HABIS (<=0) & MENIPIS (1 s.d 3)
+           HITUNG PRODUK HABIS (<=0) & MENIPIS (< 3)
+           Khusus Stok Produk: low stock murni < 3
         ========================================== */
         let prodHabis = [];
         let prodMenipis = [];
@@ -758,7 +759,7 @@ h1{
 
                 if (qtyNum <= 0) {
                     prodHabis.push({ nama: s.nama, display: s.display || '0' });
-                } else if (qtyNum <= 3) {
+                } else if (qtyNum < 3) {
                     prodMenipis.push({ nama: s.nama, display: s.display });
                 }
             });
@@ -791,10 +792,10 @@ h1{
                     <% } %>
                 </div>
 
-                <!-- KOLOM KANAN: STOK MENIPIS (<=3) -->
+                <!-- KOLOM KANAN: STOK MENIPIS (< 3) -->
                 <div class="prod-stock-col">
                     <div class="prod-col-title kuning">
-                        <span>🟡 STOK MENIPIS (≤ 3)</span>
+                        <span>🟡 STOK MENIPIS (< 3)</span>
                         <span class="prod-badge-count kuning"><%= prodMenipis.length %></span>
                     </div>
 
@@ -877,7 +878,7 @@ h1{
                                 HABIS
                             </span>
 
-                        <% } else if(qtyNum <= 2.5){ %>
+                        <% } else if(qtyNum < 3){ %>
 
                             <span class="badge-status bg-low">
                                 LOW
@@ -1054,7 +1055,7 @@ h1{
         <%
         /* ==========================================
            HITUNG STOK MENIPIS KEMASAN (<= 3)
-           lalu dibagi 2 kolom rata jumlah (bukan abjad)
+           Kembali menggunakan standard <= 3
         ========================================== */
         let lowStockPack = [];
 
@@ -1072,8 +1073,6 @@ h1{
                         val.toString().trim() !== ''
                     ){
 
-                        // buang tag HTML (mis. <span class="text-merah-bold">...</span>)
-                        // yang sudah nempel di data sheet, supaya yang tampil teks bersih
                         let strVal = val.toString()
                             .replace(/<[^>]*>/g, '')
                             .trim();
