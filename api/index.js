@@ -1,5 +1,5 @@
 // ==========================================
-// FULL SCRIPT - BACKEND EXPRESS (TANPA MENU KAS)
+// FULL SCRIPT - BACKEND EXPRESS (+ EXP DATE KEMASAN)
 // ==========================================
 
 const express = require('express');
@@ -40,9 +40,9 @@ function formatRP(angkaStr) {
 function formatPecahanIkat(val) {
     // 1. Kalau '-' atau kosong -> LEWATI (Kembalikan string kosong)
     if (!val || val === "-" || val.trim() === "" || val.trim() === "0") {
-        return ""; 
+        return "";
     }
-    
+
     let rawStr = val.toString().trim();
 
     // Ambil kata satuan jika ada (contoh: "ikat", "pcs", "pack")
@@ -108,7 +108,7 @@ app.get('/', async (req, res) => {
         let stocks = [];
         if (resS.data) {
             const linesS = resS.data.split(/\r?\n/);
-            lastUpdate = splitCSV(linesS[0])[0] || "-"; 
+            lastUpdate = splitCSV(linesS[0])[0] || "-";
             stocks = linesS.slice(13).map(l => {
                 const c = splitCSV(l);
                 let status = "TERSEDIA";
@@ -123,25 +123,24 @@ app.get('/', async (req, res) => {
         if (resR.data) {
             shippingAll = resR.data.split(/\r?\n/).slice(3).map(l => {
                 const c = splitCSV(l);
-                return { 
-                    tgl: c[6] || "", spx: c[7] || "0", jne: c[8] || "0", jnt: c[9] || "0", sd: c[10] || "0", tot: c[11] || "0" 
+                return {
+                    tgl: c[6] || "", spx: c[7] || "0", jne: c[8] || "0", jnt: c[9] || "0", sd: c[10] || "0", tot: c[11] || "0"
                 };
             }).filter(i => i.tgl && i.tgl !== "0");
         }
 
-        // 4. PARSING DATA TAB PACKAGING (STOK KEMASAN)
+        // 4. PARSING DATA TAB PACKAGING (STOK KEMASAN) & EXP DATE KEMASAN
         let packagingAll = [];
+        let expDateKemasan = [];
         let packHeaders = [];
         let lastUpdatePack = "-";
 
         if (resP.data && resP.data.trim() !== "") {
-
-            const linesP =
-                resP.data
+            const linesP = resP.data
                 .split(/\r?\n/)
                 .filter(line => line.trim() !== "");
 
-            // AMBIL LAST UPDATE DARI M2
+            // AMBIL LAST UPDATE DARI M2 (index baris 1, kolom 12)
             if (linesP.length > 1) {
                 const barisKedua = splitCSV(linesP[1]);
                 if (barisKedua[12] && barisKedua[12].trim() !== "") {
@@ -149,12 +148,12 @@ app.get('/', async (req, res) => {
                 }
             }
 
-            // AMBIL HEADER DARI ROW 1
+            // AMBIL HEADER DARI ROW 1 (kolom B s/d K -> index 1 s/d 10)
             if (linesP.length > 0) {
                 const barisPertama = splitCSV(linesP[0]);
                 for (let h = 1; h < barisPertama.length; h++) {
                     let headName = barisPertama[h] ? barisPertama[h].trim() : "";
-                    if (!headName || h >= 12 || headName.toLowerCase().includes("update")) break;
+                    if (!headName || h >= 11 || headName.toLowerCase().includes("exp")) break;
                     packHeaders.push(headName.toUpperCase());
                 }
             }
@@ -165,22 +164,29 @@ app.get('/', async (req, res) => {
 
                 if (!c[0] || c[0].trim() === "" || c[0].toLowerCase() === "product") continue;
 
+                const namaProduk = c[0].trim();
                 let listVarian = [];
 
                 for (let vIdx = 0; vIdx < packHeaders.length; vIdx++) {
                     let nilaiKolom = c[vIdx + 1];
                     let valClean = (nilaiKolom && nilaiKolom.trim() !== "") ? nilaiKolom.trim() : "-";
-                    
-                    // Kembalikan STRING murni HTML (tanpa objek)
                     let formattedHTML = formatPecahanIkat(valClean);
-
                     listVarian.push(formattedHTML);
                 }
 
+                // Kolom L pada spreadsheet berada di index ke-11
+                const rawExpDate = (c[11] && c[11].trim() !== "") ? c[11].trim() : "-";
+
                 packagingAll.push({
-                    nama: c[0].trim(),
+                    nama: namaProduk,
                     gramasi: c[1] || "-",
+                    expDate: rawExpDate,
                     listVarian
+                });
+
+                expDateKemasan.push({
+                    nama: namaProduk,
+                    expDate: rawExpDate
                 });
             }
         }
@@ -190,11 +196,12 @@ app.get('/', async (req, res) => {
         }
 
         // 5. RENDER KE VIEW
-        res.render('index', { 
-            stocks, 
-            shippingAll, 
-            packagingAll, 
-            packHeaders, 
+        res.render('index', {
+            stocks,
+            shippingAll,
+            packagingAll,
+            expDateKemasan,
+            packHeaders,
             lastUpdate,
             lastUpdatePack
         });
