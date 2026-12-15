@@ -1,1563 +1,217 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-
-<title>SARINA STORE | OPERASIONAL</title>
-
-<link rel="icon" type="image/png" href="/logo.png?v=1.6">
-
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-
-<style>
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
-
-body{
-    background:#f1f5f9;
-    font-family:'Inter',sans-serif;
-    color:#1e293b;
-    padding-bottom:30px;
-    font-size:.82rem;
-}
-
-.container{
-    max-width:900px;
-    padding:6px;
-}
-
-/* NAVIGATION */
-.nav-custom{
-    background:white;
-    border-radius:50px;
-    padding:3px;
-    border:1px solid #e2e8f0;
-    display:flex;
-    flex-wrap:nowrap;
-    overflow-x:auto;
-    width:100%;
-    justify-content:center;
-    gap:2px;
-}
-
-.nav-custom::-webkit-scrollbar{
-    display:none;
-}
-
-.nav-link{
-    border-radius:50px;
-    color:#64748b;
-    font-weight:700;
-    padding:5px 9px;
-    font-size:.58rem;
-    border:none;
-    white-space:nowrap;
-    flex-shrink:0;
-}
-
-.nav-link.active{
-    background:#2563eb !important;
-    color:white !important;
-}
-
-/* CARD */
-.card-main{
-    background:white;
-    border-radius:12px;
-    box-shadow:0 1px 3px rgba(0,0,0,.05);
-    margin-bottom:12px;
-    overflow:hidden;
-}
-
-.content-section{
-    display:none;
-}
-
-.content-section.active{
-    display:block;
-}
-
-/* STOK COLOR */
-.stok-merah{
-    background-color:#fee2e2 !important;
-    color:#dc2626 !important;
-    font-weight:800;
-}
-
-.stok-kuning{
-    background-color:#fef3c7 !important;
-    color:#d97706 !important;
-    font-weight:800;
-}
-
-.stok-kuning-keras{
-    background-color:#fde68a !important;
-    color:#92400e !important;
-    font-weight:800;
-}
-
-.stok-ijo{
-    background-color:#dcfce7 !important;
-    color:#16a34a !important;
-    font-weight:800;
-}
-
-/* =========================================
-   SHIPPING TABLE
-========================================= */
-
-.head-ship th{
-    background:#000 !important;
-    color:white !important;
-
-    position:sticky;
-    top:0;
-    z-index:20;
-}
-
-#shipping .table-responsive{
-    max-height:500px;
-    overflow:auto;
-}
-
-#shipping tbody tr:nth-child(odd){
-    background:#f8fafc;
-}
-
-#shipping tbody tr:nth-child(even){
-    background:#eef2f7;
-}
-
-#shipping tbody tr:hover td{
-    background:#dbeafe !important;
-}
-
-/* =========================================
-   STOK PRODUK
-========================================= */
-
-.head-stok th{
-    background:#003153 !important;
-    color:white !important;
-
-    position:sticky;
-    top:0;
-    z-index:20;
-}
-
-#stocks .card-main{
-    max-height:500px;
-    overflow:auto;
-}
-
-#stocks tbody tr:nth-child(odd){
-    background:#f8fafc;
-}
-
-#stocks tbody tr:nth-child(even){
-    background:#eef2f7;
-}
-
-#stocks tbody tr:hover td{
-    background:#dbeafe !important;
-}
-
-/* =========================================
-   FREEZE HEADER PACKAGING
-========================================= */
-
-.table-container{
-    max-height:500px;
-    overflow:auto;
-    position:relative;
-}
-
-/* HEADER */
-.head-pack th{
-    background:#003153 !important;
-    color:white !important;
-    position:sticky;
-    top:0;
-    z-index:20;
-}
-
-/* HEADER GRAMASI HIJAU */
-.head-pack th:not(:first-child){
-    background:#166534 !important;
-    color:white !important;
-}
-
-/* HEADER PRODUCT TETAP BIRU */
-.head-pack th:first-child{
-    background:#003153 !important;
-    color:white !important;
-}
-
-/* FREEZE KOLOM PRODUCT */
-#packaging table td:first-child,
-#packaging table th:first-child{
-    position:sticky;
-    left:0;
-    z-index:10;
-    border-right:1px solid #dee2e6;
-}
-
-/* PRODUCT COLUMN SELANG SELING SAMAR */
-#packaging tbody tr:nth-child(odd) td:first-child{
-    background:#f8fafc !important;
-}
-
-#packaging tbody tr:nth-child(even) td:first-child{
-    background:#eef2f7 !important;
-}
-/* KOLOM STOK IKUT SELANG SELING */
-#packaging tbody tr:nth-child(odd) td:last-child{
-    background:#ffffff !important;
-}
-
-#packaging tbody tr:nth-child(even) td:last-child{
-    background:#f8fafc !important;
-}
-
-/* BIAR GAK KETIMPA */
-#packaging table thead th:first-child{
-    z-index:30;
-}
-
-/* HOVER TABLE */
-#packaging tbody tr:hover td{
-    background:#f1f5f9;
-    transition:.15s;
-}
-
-/* TAPI PRODUCT TETAP KELIHATAN */
-#packaging tbody tr:hover td:first-child{
-    background:#dbeafe !important;
-}
-
-/* TABLE */
-th{
-    font-size:.55rem;
-    padding:8px !important;
-    text-transform:uppercase;
-    white-space:nowrap;
-}
-
-td{
-    padding:7px !important;
-    vertical-align:middle;
-    font-size:.62rem;
-}
-
-/* BADGE */
-.badge-status{
-    padding:3px 7px;
-    border-radius:50px;
-    font-size:.5rem;
-    font-weight:800;
-    display:inline-block;
-}
-
-.bg-out{
-    background:#fee2e2;
-    color:#dc2626;
-}
-
-.bg-low{
-    background:#fef3c7;
-    color:#d97706;
-}
-
-.bg-tersedia{
-    background:#dcfce7;
-    color:#16a34a;
-}
-
-/* HOVER STOK PRODUK */
-#stocks tbody tr{
-    transition:.15s;
-    cursor:pointer;
-}
-
-#stocks tbody tr:hover td{
-    background:#eff6ff !important;
-}
-
-/* EFEK SENTUH HP */
-#stocks tbody tr:active td{
-    background:#dbeafe !important;
-}
-
-.filter-box{
-    background:#f8fafc;
-    padding:10px;
-    border-radius:10px;
-    margin:10px;
-    border:1px solid #e2e8f0;
-}
-
-.btn-toggle{
-    font-size:.6rem;
-    font-weight:700;
-    color:#2563eb;
-    background:none;
-    border:none;
-    margin:5px 10px;
-    text-decoration:underline;
-}
-
-/* LOGO */
-.logo-sarina{
-    width:65px;
-    height:auto;
-    margin-bottom:5px;
-}
-
-h1{
-    font-size:1.2rem !important;
-    font-weight:800;
-    margin:0;
-}
-
-.sub-title{
-    font-size:.55rem;
-    color:#64748b;
-    font-weight:600;
-    letter-spacing:1px;
-}
-
-/* =========================================
-   CATATAN PERINGATAN KEMASAN
-========================================= */
-
-.notice-pack-box {
-    background-color: #fefce8;
-    border: 1px solid #fef08a;
-    border-radius: 12px;
-    padding: 10px 14px;
-    max-width: 760px;
-    margin: 0 auto 12px;
-    text-align: left;
-    font-size: 0.65rem;
-    color: #854d0e;
-    line-height: 1.4;
-}
-
-.notice-pack-box strong {
-    color: #713f12;
-}
-
-/* =========================================
-   CARD SUMMARY STOK PRODUK (RINGKASAN STOK)
-========================================= */
-
-.prod-stock-card{
-    background:white;
-    border:1px solid #cbd5e1;
-    border-radius:12px;
-    box-shadow:0 2px 5px rgba(0,0,0,.04);
-    margin:0 auto 12px;
-    max-width:900px;
-    width:100%;
-    overflow:hidden;
-}
-
-.prod-stock-header{
-    text-align:center;
-    padding:10px 14px;
-    background:linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
-    border-bottom:1px solid #e2e8f0;
-}
-
-.prod-stock-title{
-    font-size:.7rem;
-    font-weight:800;
-    color:#0f172a;
-    letter-spacing:.8px;
-    text-transform:uppercase;
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-}
-
-.prod-stock-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-}
-
-.prod-stock-col{
-    padding:8px 12px;
-}
-
-.prod-stock-col:first-child{
-    border-right:1px solid #e2e8f0;
-    background:#fafafa;
-}
-
-.prod-stock-col:last-child{
-    background:#fafafa;
-}
-
-.prod-col-title{
-    font-size:.6rem;
-    font-weight:800;
-    margin-bottom:6px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-}
-
-.prod-col-title.merah{ color:#dc2626; }
-.prod-col-title.kuning{ color:#d97706; }
-
-.prod-badge-count{
-    font-size:.52rem;
-    padding:1px 6px;
-    border-radius:50px;
-    color:white;
-}
-
-.prod-badge-count.merah{ background:#dc2626; }
-.prod-badge-count.kuning{ background:#d97706; }
-
-.prod-stock-empty{
-    font-size:.58rem;
-    color:#cbd5e1;
-    font-style:italic;
-    padding:4px 0;
-    display:block;
-}
-
-.prod-stock-row{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:8px;
-    padding:5px 8px;
-    border-radius:6px;
-    margin-bottom:2px;
-    border-bottom:1px solid rgba(0,0,0,.03);
-}
-
-/* SELANG SELING BARIS PRODUK */
-.prod-stock-row:nth-child(odd) {
-    background: #ffffff;
-}
-
-.prod-stock-row:nth-child(even) {
-    background: #f1f5f9;
-}
-
-.prod-stock-row:last-child{
-    border-bottom:none;
-}
-
-.prod-stock-name{
-    font-size:.62rem;
-    font-weight:700;
-    color:#334155;
-    word-break:break-word;
-}
-
-.prod-stock-val{
-    font-size:.6rem;
-    font-weight:800;
-    white-space:nowrap;
-}
-
-.prod-stock-val.merah{ color:#dc2626; }
-.prod-stock-val.kuning{ color:#d97706; }
-
-/* =========================================
-   STOK MENIPIS - KEMASAN
-========================================= */
-
-.lowstock-card{
-    background:white;
-    border:1px solid #fecdd3;
-    border-radius:12px;
-    box-shadow:0 1px 3px rgba(0,0,0,.05);
-    margin:0 auto 12px;
-    max-width:760px;
-    width:100%;
-    overflow:hidden;
-}
-
-.lowstock-header{
-    display:flex;
-    align-items:center;
-    gap:6px;
-    padding:8px 12px;
-    background:#fff1f2;
-    border-bottom:1px solid #ffe4e6;
-}
-
-.lowstock-title{
-    font-weight:800;
-    color:#e11d48;
-    font-size:.66rem;
-}
-
-.lowstock-count{
-    background:#e11d48;
-    color:white;
-    font-size:.55rem;
-    font-weight:800;
-    padding:2px 7px;
-    border-radius:50px;
-}
-
-.lowstock-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-}
-
-.lowstock-col{
-    padding:6px;
-    background:#fafafa;
-}
-
-.lowstock-col:first-child{
-    border-right:1px solid #e2e8f0;
-}
-
-.lowstock-empty{
-    font-size:.58rem;
-    color:#cbd5e1;
-    font-style:italic;
-    padding:6px 0;
-    display:block;
-}
-
-.lowstock-row{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    gap:8px;
-    padding:6px 8px;
-    border-radius:6px;
-    margin-bottom:2px;
-    border-bottom:1px solid rgba(0,0,0,.03);
-}
-
-/* SELANG SELING BARIS KEMASAN */
-.lowstock-row:nth-child(odd) {
-    background: #ffffff;
-}
-
-.lowstock-row:nth-child(even) {
-    background: #f1f5f9;
-}
-
-.lowstock-row:last-child{
-    border-bottom:none;
-}
-
-.lowstock-left{
-    display:flex;
-    align-items:flex-start;
-    gap:6px;
-    min-width:0;
-}
-
-.lowstock-dot{
-    font-size:.5rem;
-    margin-top:3px;
-    flex-shrink:0;
-}
-
-.lowstock-name{
-    font-size:.62rem;
-    font-weight:700;
-    color:#334155;
-    line-height:1.3;
-    word-break:break-word;
-}
-
-.lowstock-size{
-    font-size:.5rem;
-    color:#94a3b8;
-    font-weight:600;
-    margin-top:1px;
-}
-
-.lowstock-value{
-    font-size:.6rem;
-    font-weight:800;
-    flex-shrink:0;
-    white-space:nowrap;
-    padding-top:1px;
-}
-
-.lowstock-value.merah{
-    color:#dc2626;
-}
-
-.lowstock-value.kuning{
-    color:#d97706;
-}
-
-/* SEARCH KEMASAN */
-.search-pack-wrap{
-    max-width:760px;
-    margin:0 auto 12px;
-    padding:0 2px;
-}
-
-#searchPack{
-    border-radius:10px;
-    border:1px solid #e2e8f0;
-    font-size:.68rem;
-    padding:8px 12px;
-}
-
-#searchPack:focus{
-    box-shadow:0 0 0 .2rem rgba(37,99,235,.15);
-    border-color:#2563eb;
-}
-
-#packEmptyMsg{
-    font-size:.65rem;
-}
-
-/* MOBILE */
-@media(max-width:576px){
-
-    body{
-        font-size:.75rem;
-    }
-
-    td{
-        font-size:.58rem;
-        padding:6px !important;
-    }
-
-    th{
-        font-size:.5rem;
-        padding:6px !important;
-    }
-
-    .nav-link{
-        font-size:.52rem;
-        padding:4px 7px;
-    }
-
-    .logo-sarina{
-        width:55px;
-    }
-
-    h1{
-        font-size:1rem !important;
-    }
-
-    .lowstock-name{
-        font-size:.58rem;
-    }
-
-    .lowstock-size{
-        font-size:.48rem;
-    }
-
-    .lowstock-value{
-        font-size:.56rem;
-    }
-
-    .notice-pack-box {
-        font-size: 0.6rem;
-        padding: 8px 10px;
-    }
-
-    .prod-stock-name{
-        font-size:.56rem;
-    }
-
-    .prod-stock-val{
-        font-size:.55rem;
-    }
-
-    .prod-stock-title{
-        font-size:.62rem;
-    }
-
-}
-
-/* =========================================
-   SELANG SELING SHIPPING
-========================================= */
-
-#shipping tbody tr:nth-child(odd) td{
-    background:#f8fafc;
-}
-
-#shipping tbody tr:nth-child(even) td{
-    background:#eef2f7;
-}
-
-#shipping tbody tr:hover td{
-    background:#dbeafe !important;
-}
-
-/* =========================================
-   SELANG SELING STOK PRODUK
-========================================= */
-
-#stocks tbody tr:nth-child(odd) td{
-    background:#f8fafc;
-}
-
-#stocks tbody tr:nth-child(even) td{
-    background:#eef2f7;
-}
-
-#stocks tbody tr:hover td{
-    background:#dbeafe !important;
-}
-
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SARINA STORE | OPERASIONAL</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .navbar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .nav-btn {
+            padding: 10px 16px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+        .nav-btn.active {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+        .tab-panel {
+            display: none;
+            background: #ffffff;
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f1f5f9;
+        }
+        .text-merah-bold {
+            color: #dc2626;
+            font-weight: bold;
+        }
+        .text-hijau-bold {
+            color: #16a34a;
+            font-weight: bold;
+        }
+        .last-update {
+            font-size: 13px;
+            color: #475569;
+        }
+    </style>
 </head>
-
 <body>
-
-<div class="container">
-
-    <div class="text-center py-3">
-
-        <img src="/logo.png"
-             alt="Logo Sarina"
-             class="logo-sarina">
-
-        <h1>SARINA STORE</h1>
-
-        <p class="sub-title">
-            MANAJEMEN OPERASIONAL
-        </p>
-
-        <ul class="nav nav-pills nav-custom mt-2">
-
-            <li class="nav-item">
-                <button class="nav-link active"
-                    onclick="openMenu('stocks', this)">
-                    STOK PRODUK
-                </button>
-            </li>
-
-            <li class="nav-item">
-                <button class="nav-link"
-                    onclick="openMenu('shipping', this)">
-                    PENGIRIMAN
-                </button>
-            </li>
-
-            <li class="nav-item">
-                <button class="nav-link"
-                    onclick="openMenu('packaging', this)">
-                    STOK KEMASAN
-                </button>
-            </li>
-
-        </ul>
-
+    <div class="header-top">
+        <div>
+            <h2 style="margin: 0;">SARINA STORE</h2>
+            <small>MANAJEMEN OPERASIONAL</small>
+        </div>
+        <div class="last-update">
+            Last Updated Stok: <strong><%= lastUpdate %></strong> | Last Update Kemasan: <strong><%= lastUpdatePack %></strong>
+        </div>
     </div>
 
-    <!-- STOCK PRODUK -->
-    <div id="stocks" class="content-section active">
-
-        <div class="text-center mb-3">
-            <small class="text-muted fw-bold">
-                Last Updated:
-                <%= lastUpdate %>
-            </small>
-        </div>
-
-        <%
-        /* ==========================================
-           HITUNG PRODUK HABIS (<=0) & MENIPIS (< 3 ATAU MENGANDUNG "KG")
-        ========================================== */
-        let prodHabis = [];
-        let prodMenipis = [];
-
-        if (typeof stocks !== 'undefined' && stocks) {
-            stocks.forEach(s => {
-                let rawQty = s.display ? s.display.toString().trim() : "0";
-                
-                // Cek apakah ada teks "kg" (case-insensitive, e.g. kg, Kg, KG, 7kg, 10 Kg)
-                let isKg = /kg/i.test(rawQty);
-
-                let qtyFix = rawQty
-                    .replace(/½/g, '.5')
-                    .replace(/¼/g, '.25')
-                    .replace(/¾/g, '.75')
-                    .replace(/[^0-9.]/g, '');
-
-                let qtyNum = parseFloat(qtyFix);
-                if (isNaN(qtyNum)) qtyNum = 0;
-
-                if (qtyNum <= 0 && !isKg) {
-                    prodHabis.push({ nama: s.nama, display: s.display || '0' });
-                } else if (qtyNum < 3 || isKg) {
-                    // Jika < 3 ATAU ada tulisan KG, otomatis masuk ke Stok Menipis
-                    prodMenipis.push({ nama: s.nama, display: s.display });
-                }
-            });
-        }
-        %>
-
-        <% if (prodHabis.length > 0 || prodMenipis.length > 0) { %>
-        <div class="prod-stock-card">
-            <div class="prod-stock-header">
-                <span class="prod-stock-title">📊 RINGKASAN STOK PRODUK</span>
-            </div>
-
-            <div class="prod-stock-grid">
-                <!-- KOLOM KIRI: STOK HABIS (0) -->
-                <div class="prod-stock-col">
-                    <div class="prod-col-title merah">
-                        <span>🔴 STOK HABIS</span>
-                        <span class="prod-badge-count merah"><%= prodHabis.length %></span>
-                    </div>
-
-                    <% if (prodHabis.length === 0) { %>
-                        <span class="prod-stock-empty">Tidak ada produk habis</span>
-                    <% } else { %>
-                        <% prodHabis.forEach(item => { %>
-                            <div class="prod-stock-row">
-                                <span class="prod-stock-name"><%= item.nama %></span>
-                                <span class="prod-stock-val merah"><%= item.display %></span>
-                            </div>
-                        <% }) %>
-                    <% } %>
-                </div>
-
-                <!-- KOLOM KANAN: STOK MENIPIS (< 3 ATAU KG) -->
-                <div class="prod-stock-col">
-                    <div class="prod-col-title kuning">
-                        <span>🟡 STOK RENDAH (di bawah 3 box/sack) </span>
-                        <span class="prod-badge-count kuning"><%= prodMenipis.length %></span>
-                    </div>
-
-                    <% if (prodMenipis.length === 0) { %>
-                        <span class="prod-stock-empty">Tidak ada stok menipis</span>
-                    <% } else { %>
-                        <% prodMenipis.forEach(item => { %>
-                            <div class="prod-stock-row">
-                                <span class="prod-stock-name"><%= item.nama %></span>
-                                <span class="prod-stock-val kuning"><%= item.display %></span>
-                            </div>
-                        <% }) %>
-                    <% } %>
-                </div>
-            </div>
-        </div>
-        <% } %>
-
-        <div class="card-main">
-
-            <table class="table table-sm mb-0">
-
-                <thead class="head-stok">
-
-                    <tr>
-
-                        <th class="ps-3">
-                            PRODUK
-                        </th>
-
-                        <th class="text-center">
-                            QTY
-                        </th>
-
-                        <th class="text-end pe-3">
-                            STATUS
-                        </th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    <% if (typeof stocks !== 'undefined' && stocks) {
-                        stocks.forEach(s => { %>
-
-                    <tr class="border-bottom">
-
-                        <td class="ps-3 fw-bold text-uppercase">
-                            <%= s.nama %>
-                        </td>
-
-                        <td class="text-center fw-bold">
-                            <%= s.display %>
-                        </td>
-
-                        <td class="text-end pe-3">
-
-                        <%
-                            let rawQty = s.display ? s.display.toString().trim() : "0";
-                            let isKg = /kg/i.test(rawQty);
-
-                            // convert pecahan unicode
-                            let qtyFix = rawQty
-                                .replace(/½/g, '.5')
-                                .replace(/¼/g, '.25')
-                                .replace(/¾/g, '.75');
-
-                            // ambil angka
-                            qtyFix = qtyFix.replace(/[^0-9.]/g, '');
-
-                            let qtyNum = parseFloat(qtyFix);
-
-                            if(isNaN(qtyNum)) qtyNum = 0;
-                        %>
-
-                        <% if(qtyNum <= 0 && !isKg){ %>
-
-                            <span class="badge-status bg-out">
-                                HABIS
-                            </span>
-
-                        <% } else if(qtyNum < 3 || isKg){ %>
-
-                            <span class="badge-status bg-low">
-                                LOW
-                            </span>
-
-                        <% } else { %>
-
-                            <span class="badge-status bg-tersedia">
-                                READY
-                            </span>
-
-                        <% } %>
-
-                        </td>
-
-                    </tr>
-
-                    <% })} %>
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </div>
-
-    <!-- SHIPPING -->
-    <div id="shipping" class="content-section">
-
-        <div class="card-main">
-
-            <button class="btn-toggle"
-                onclick="toggleFull('tableShip', this)">
-
-                + FILTER & LIHAT SEMUA
-
-            </button>
-
-            <div id="filterShip" style="display:none;">
-
-                <div class="filter-box">
-
-                    <div class="row g-2">
-
-                        <div class="col-6">
-
-                            <select id="sM"
-                                class="form-select form-select-sm"
-                                onchange="filterData('tableShip', 'sM', 'sY')">
-
-                                <option value="">Bulan</option>
-                                <option value="Jan">Jan</option>
-                                <option value="Feb">Feb</option>
-                                <option value="Mar">Mar</option>
-                                <option value="Apr">Apr</option>
-                                <option value="Mei">Mei</option>
-                                <option value="Jun">Jun</option>
-                                <option value="Jul">Jul</option>
-                                <option value="Agu">Agu</option>
-                                <option value="Sep">Sep</option>
-                                <option value="Okt">Okt</option>
-                                <option value="Nov">Nov</option>
-                                <option value="Des">Des</option>
-
-                            </select>
-
-                        </div>
-
-                        <div class="col-6">
-
-                            <select id="sY"
-                                class="form-select form-select-sm"
-                                onchange="filterData('tableShip', 'sM', 'sY')">
-
-                                <option value="">Tahun</option>
-                                <option value="2025">2025</option>
-                                <option value="2026">2026</option>
-                                <option value="2027">2027</option>
-                                <option value="2028">2028</option>
-                                <option value="2029">2029</option>
-                                <option value="2030">2030</option>
-                                <option value="2031">2031</option>
-                                <option value="2032">2032</option>
-                                <option value="2033">2033</option>
-                                <option value="2034">2034</option>
-                                <option value="2035">2035</option>
-
-                            </select>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div class="table-responsive">
-
-                <table class="table table-sm text-center mb-0"
-                    id="tableShip">
-
-                    <thead class="head-ship">
-
-                        <tr>
-
-                            <th class="ps-3 text-start">
-                                Tanggal
-                            </th>
-
-                            <th>SPX</th>
-                            <th>JNE</th>
-                            <th>J&T</th>
-                            <th>Sameday/Instant</th>
-                            <th>TOTAL</th>
-
-                        </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                        <% if (typeof shippingAll !== 'undefined' && shippingAll) {
-                            shippingAll.forEach((k, i) => { %>
-
-                        <tr class="row-data border-bottom"
-                            data-index="<%= i %>">
-
-                            <td class="text-start fw-bold ps-3">
-                                <%= k.tgl %>
-                            </td>
-
-                            <td><%= k.spx %></td>
-                            <td><%= k.jne %></td>
-                            <td><%= k.jnt %></td>
-                            <td><%= k.sd %></td>
-
-                            <td class="fw-bold text-primary">
-                                <%= k.tot %>
-                            </td>
-
-                        </tr>
-
-                        <% })} %>
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <!-- PACKAGING -->
-    <div id="packaging" class="content-section">
-
-        <div class="text-center mb-2">
-            <small class="text-muted fw-bold">
-                Last Updated:
-                <%= typeof lastUpdatePack !== 'undefined'
-                    ? lastUpdatePack
-                    : '-' %>
-            </small>
-        </div>
-
-        <!-- CATATAN KHUSUS STOK KEMASAN -->
-        <div class="notice-pack-box">
-            ⚠️ <strong>Catatan:</strong> Perbedaan stok fisik dan sistem dapat terjadi apabila terdapat data yang belum diinput oleh petugas packing.
-        </div>
-
-        <%
-        /* ==========================================
-           HITUNG STOK MENIPIS KEMASAN (<= 3 ATAU MENGANDUNG "KG")
-        ========================================== */
-        let lowStockPack = [];
-
-        if (typeof packagingAll !== 'undefined' && packagingAll) {
-
-            packagingAll.forEach(p => {
-
-                p.listVarian.forEach((val, i) => {
-
-                    let ukuran = packHeaders[i];
-
-                    if(
-                        val &&
-                        val.toString().trim() !== '-' &&
-                        val.toString().trim() !== ''
-                    ){
-
-                        let strVal = val.toString()
-                            .replace(/<[^>]*>/g, '')
-                            .trim();
-
-                        if (strVal === '' || strVal === '-') {
-                            return;
-                        }
-
-                        let isKg = /kg/i.test(strVal);
-
-                        let parseVal = strVal
-                            .replace(/½/g, '.5')
-                            .replace(/¼/g, '.25')
-                            .replace(/¾/g, '.75');
-
-                        let cleanVal =
-                            parseVal.replace(/[^0-9.]/g, '');
-
-                        let angka =
-                            parseFloat(cleanVal);
-
-                        if ((!isNaN(angka) && angka <= 3) || isKg) {
-
-                            lowStockPack.push({
-                                nama: p.nama,
-                                ukuran: ukuran,
-                                val: strVal,
-                                kelas: (angka <= 2.5 && !isKg) ? 'merah' : 'kuning'
-                            });
-                        }
-                    }
-
-                });
-
-            });
-        }
-
-        let tengahPack = Math.ceil(lowStockPack.length / 2);
-        let lowStockPackKiri = lowStockPack.slice(0, tengahPack);
-        let lowStockPackKanan = lowStockPack.slice(tengahPack);
-        %>
-
-        <% if (lowStockPack.length > 0) { %>
-
-        <div class="lowstock-card">
-
-            <div class="lowstock-header">
-                <span>🚨</span>
-                <span class="lowstock-title">Stok Menipis</span>
-                <span class="lowstock-count"><%= lowStockPack.length %></span>
-            </div>
-
-            <div class="lowstock-grid">
-
-                <!-- KOLOM KIRI -->
-                <div class="lowstock-col">
-                    <% lowStockPackKiri.forEach(item => { %>
-                    <div class="lowstock-row">
-                        <div class="lowstock-left">
-                            <span class="lowstock-dot">
-                                <%= item.kelas === 'merah' ? '🔴' : '🟡' %>
-                            </span>
-                            <div>
-                                <div class="lowstock-name"><%= item.nama %></div>
-                                <div class="lowstock-size"><%= item.ukuran %></div>
-                            </div>
-                        </div>
-                        <span class="lowstock-value <%= item.kelas %>">
-                            <%= item.val %>
-                        </span>
-                    </div>
-                    <% }) %>
-                </div>
-
-                <!-- KOLOM KANAN -->
-                <div class="lowstock-col">
-                    <% if (lowStockPackKanan.length === 0) { %>
-                        <span class="lowstock-empty">-</span>
-                    <% } %>
-                    <% lowStockPackKanan.forEach(item => { %>
-                    <div class="lowstock-row">
-                        <div class="lowstock-left">
-                            <span class="lowstock-dot">
-                                <%= item.kelas === 'merah' ? '🔴' : '🟡' %>
-                            </span>
-                            <div>
-                                <div class="lowstock-name"><%= item.nama %></div>
-                                <div class="lowstock-size"><%= item.ukuran %></div>
-                            </div>
-                        </div>
-                        <span class="lowstock-value <%= item.kelas %>">
-                            <%= item.val %>
-                        </span>
-                    </div>
-                    <% }) %>
-                </div>
-
-            </div>
-
-        </div>
-
-        <% } %>
-
-        <!-- SEARCH KEMASAN -->
-        <div class="search-pack-wrap">
-            <input type="text"
-                id="searchPack"
-                class="form-control form-control-sm"
-                placeholder="🔍 Cari nama produk kemasan..."
-                oninput="filterPackaging()">
-        </div>
-
-        <div class="card-main mx-auto"
-             style="
-            max-width:760px;
-            padding:0;
-            width:100%;
-             ">
-
-            <table class="table table-sm mb-0">
-
-                <thead class="head-pack">
-
-                    <tr>
-
-                        <th class="text-center">
-                            PRODUCT
-                        </th>
-
-                        <th class="text-center">
-                            STOK
-                        </th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                <%
-                if (typeof packagingAll !== 'undefined' && packagingAll) {
-
-                    packagingAll.forEach(p => {
-
-                        let isi = '';
-
-                        p.listVarian.forEach((val, i) => {
-
-                            let ukuran = packHeaders[i];
-
-                            if(
-                                val &&
-                                val.toString().trim() !== '-' &&
-                                val.toString().trim() !== ''
-                            ){
-
-                                let kelas = 'stok-ijo';
-
-                                let strVal = val.toString().trim();
-                                let isKg = /kg/i.test(strVal);
-
-                                let parseVal = strVal
-                                    .replace(/½/g, '.5')
-                                    .replace(/¼/g, '.25')
-                                    .replace(/¾/g, '.75');
-
-                                let cleanVal =
-                                    parseVal.replace(/[^0-9.]/g, '');
-
-                                let angka =
-                                    parseFloat(cleanVal);
-
-                                if (isKg) {
-                                    kelas = 'stok-kuning';
-                                } else if (!isNaN(angka)) {
-
-                                    if (angka <= 2.5) {
-
-                                        kelas = 'stok-merah';
-
-                                    } else if (angka <= 3) {
-
-                                        kelas = 'stok-kuning';
-                                    }
-                                }
-
-                                isi += `
-                                <div style="
-                                    display:flex;
-                                    justify-content:space-between;
-                                    align-items:center;
-                                    gap:10px;
-                                    margin-bottom:8px;
-                                    padding:8px 10px;
-
-                                    border:2px solid #e2e8f0;
-                                    border-radius:10px;
-
-                                    background:#ffffff;
-                                ">
-
-                                    <div style="
-                                        font-size:.63rem;
-                                        font-weight:800;
-                                        color:#334155;
-                                        letter-spacing:.3px;
-                                    ">
-                                        ${ukuran}
-                                    </div>
-
-                                    <span class="${kelas}"
-                                        style="
-                                            padding:3px 8px;
-                                            border-radius:999px;
-                                            font-size:.56rem;
-                                            font-weight:800;
-                                            min-width:58px;
-                                            text-align:center;
-                                        ">
-                                        ${val}
-                                    </span>
-
-                                </div>
-                                `;
-                            }
-
-                        });
-                %>
-
-                <tr class="row-pack" data-nama="<%= p.nama.toLowerCase() %>">
-
-                    <td class="fw-bold text-uppercase align-middle text-center"
-                        style="
-                            border-top:3px solid #cbd5e1;
-                            border-bottom:3px solid #cbd5e1;
-                            border-left:3px solid #cbd5e1;
-                            border-radius:12px 0 0 12px;
-                            background:#f8fafc;
-                            padding:14px 12px !important;
-                            vertical-align:middle;
-                        ">
-
-                        <%= p.nama %>
-
-                    </td>
-
-                    <td class="text-start"
-                        style="
-                            border-top:3px solid #cbd5e1;
-                            border-bottom:3px solid #cbd5e1;
-                            border-right:3px solid #cbd5e1;
-                            border-radius:0 12px 12px 0;
-                            background:white;
-                            padding:10px !important;
-                        ">
-
-                        <%- isi %>
-
-                    </td>
-
+    <!-- NAVBAR MENU -->
+    <nav class="navbar">
+        <button type="button" class="nav-btn active" data-tab="tab-stok-produk">STOK PRODUK</button>
+        <button type="button" class="nav-btn" data-tab="tab-pengiriman">PENGIRIMAN</button>
+        <button type="button" class="nav-btn" data-tab="tab-stok-kemasan">STOK KEMASAN</button>
+        <button type="button" class="nav-btn" data-tab="tab-exp-date-kemasan">EXP DATE KEMASAN</button>
+    </nav>
+
+    <!-- 1. TAB STOK PRODUK -->
+    <section id="tab-stok-produk" class="tab-panel active">
+        <h3>STOK PRODUK</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>PRODUK</th>
+                    <th>QTY</th>
+                    <th>STATUS</th>
                 </tr>
+            </thead>
+            <tbody>
+                <% stocks.forEach(item => { %>
+                    <tr>
+                        <td><%= item.nama %></td>
+                        <td><%= item.display %></td>
+                        <td><%= item.statusTxt %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </section>
 
-                <%
-                    });
+    <!-- 2. TAB PENGIRIMAN -->
+    <section id="tab-pengiriman" class="tab-panel">
+        <h3>PENGIRIMAN</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>TANGGAL</th>
+                    <th>SPX</th>
+                    <th>JNE</th>
+                    <th>JNT</th>
+                    <th>SAME DAY</th>
+                    <th>TOTAL</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% shippingAll.forEach(ship => { %>
+                    <tr>
+                        <td><%= ship.tgl %></td>
+                        <td><%= ship.spx %></td>
+                        <td><%= ship.jne %></td>
+                        <td><%= ship.jnt %></td>
+                        <td><%= ship.sd %></td>
+                        <td><%= ship.tot %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- 3. TAB STOK KEMASAN -->
+    <section id="tab-stok-kemasan" class="tab-panel">
+        <h3>STOK KEMASAN</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>PRODUCT</th>
+                    <% packHeaders.forEach(head => { %>
+                        <th><%= head %></th>
+                    <% }) %>
+                </tr>
+            </thead>
+            <tbody>
+                <% packagingAll.forEach(pack => { %>
+                    <tr>
+                        <td><strong><%= pack.nama %></strong></td>
+                        <% pack.listVarian.forEach(varianHTML => { %>
+                            <td><%- varianHTML %></td>
+                        <% }) %>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- 4. TAB EXP DATE KEMASAN -->
+    <section id="tab-exp-date-kemasan" class="tab-panel">
+        <h3>EXP DATE KEMASAN</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>PRODUCT</th>
+                    <th>EXP. DATE</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% expDateKemasan.forEach(exp => { %>
+                    <tr>
+                        <td><strong><%= exp.nama %></strong></td>
+                        <td><%= exp.expDate %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </section>
+
+    <script>
+        const buttons = document.querySelectorAll('.nav-btn');
+        const panels = document.querySelectorAll('.tab-panel');
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-tab');
+
+                buttons.forEach(b => b.classList.remove('active'));
+                panels.forEach(p => p.classList.remove('active'));
+
+                btn.classList.add('active');
+                const targetPanel = document.getElementById(targetId);
+                if (targetPanel) {
+                    targetPanel.classList.add('active');
                 }
-                %>
-
-                </tbody>
-
-            </table>
-
-            <div id="packEmptyMsg"
-                class="text-center text-muted py-3"
-                style="display:none;">
-                Produk kemasan tidak ditemukan.
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-<script>
-
-function openMenu(id, el){
-
-    document.querySelectorAll('.content-section')
-        .forEach(s => s.classList.remove('active'));
-
-    document.querySelectorAll('.nav-link')
-        .forEach(l => l.classList.remove('active'));
-
-    document.getElementById(id)
-        .classList.add('active');
-
-    el.classList.add('active');
-}
-
-/* DEFAULT TAMPIL 10 DATA TERAKHIR */
-function showDefault(tableId){
-
-    const rows =
-        document.querySelectorAll(`#${tableId} .row-data`);
-
-    rows.forEach((row, i) => {
-
-        row.style.display =
-            (i < rows.length - 10)
-            ? "none"
-            : "";
-    });
-}
-
-/* TOGGLE LIHAT SEMUA */
-function toggleFull(tableId, btn){
-
-    const rows =
-        document.querySelectorAll(`#${tableId} .row-data`);
-
-    if(rows.length === 0) return;
-
-    const hidden =
-        rows[0].style.display === "none";
-
-    const filterShip =
-        document.getElementById('filterShip');
-
-    if(hidden){
-
-        rows.forEach(r => r.style.display = "");
-
-        btn.innerText = "- SEMBUNYIKAN";
-
-        /* MUNCULKAN FILTER */
-        if(tableId === 'tableShip' && filterShip){
-            filterShip.style.display = 'block';
-        }
-
-    } else {
-
-        showDefault(tableId);
-
-        btn.innerText =
-            "+ FILTER & LIHAT SEMUA";
-
-        /* SEMBUNYIKAN FILTER */
-        if(tableId === 'tableShip' && filterShip){
-            filterShip.style.display = 'none';
-        }
-
-        /* RESET FILTER */
-        if(document.getElementById('sM')){
-            document.getElementById('sM').value = "";
-        }
-
-        if(document.getElementById('sY')){
-            document.getElementById('sY').value = "";
-        }
-    }
-}
-
-/* FILTER BULAN & TAHUN */
-function filterData(tableId, monthId, yearId){
-
-    const month =
-        document.getElementById(monthId).value;
-
-    const year =
-        document.getElementById(yearId).value;
-
-    const rows =
-        document.querySelectorAll(`#${tableId} .row-data`);
-
-    rows.forEach(row => {
-
-        const text =
-            row.innerText;
-
-        const cocokBulan =
-            !month || text.includes(month);
-
-        const cocokTahun =
-            !year || text.includes(year);
-
-        row.style.display =
-            (cocokBulan && cocokTahun)
-            ? ""
-            : "none";
-    });
-}
-
-/* SEARCH PRODUK KEMASAN */
-function filterPackaging(){
-
-    const keyword =
-        document.getElementById('searchPack').value
-            .toLowerCase().trim();
-
-    const rows =
-        document.querySelectorAll('#packaging .row-pack');
-
-    let visibleCount = 0;
-
-    rows.forEach(row => {
-
-        const nama =
-            row.getAttribute('data-nama') || '';
-
-        const cocok =
-            nama.includes(keyword);
-
-        row.style.display = cocok ? '' : 'none';
-
-        if(cocok) visibleCount++;
-    });
-
-    const emptyMsg =
-        document.getElementById('packEmptyMsg');
-
-    if(emptyMsg){
-        emptyMsg.style.display =
-            (visibleCount === 0) ? 'block' : 'none';
-    }
-}
-
-/* EFEK KLIK STOK PRODUK */
-document.querySelectorAll('#stocks tbody tr')
-.forEach(row => {
-
-    row.addEventListener('click', () => {
-
-        document.querySelectorAll('#stocks tbody tr')
-            .forEach(r => r.classList.remove('selected'));
-
-        row.classList.add('selected');
-
-    });
-
-});
-
-/* LOAD AWAL */
-window.onload = () => {
-
-    showDefault('tableShip');
-
-}
-
-</script>
+            });
+        });
+    </script>
 </body>
 </html>
