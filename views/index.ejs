@@ -1,217 +1,593 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SARINA STORE | OPERASIONAL</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background-color: #f8fafc;
-            color: #0f172a;
-        }
-        .header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-        .navbar {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-        }
-        .nav-btn {
-            padding: 10px 16px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #1e293b;
-            font-weight: bold;
-            cursor: pointer;
-            border-radius: 6px;
-        }
-        .nav-btn.active {
-            background: #0f172a;
-            color: #ffffff;
-            border-color: #0f172a;
-        }
-        .tab-panel {
-            display: none;
-            background: #ffffff;
-            padding: 18px;
-            border-radius: 8px;
-            border: 1px solid #e2e8f0;
-        }
-        .tab-panel.active {
-            display: block;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 12px;
-        }
-        th, td {
-            border: 1px solid #e2e8f0;
-            padding: 8px 12px;
-            text-align: left;
-        }
-        th {
-            background-color: #f1f5f9;
-        }
-        .text-merah-bold {
-            color: #dc2626;
-            font-weight: bold;
-        }
-        .text-hijau-bold {
-            color: #16a34a;
-            font-weight: bold;
-        }
-        .last-update {
-            font-size: 13px;
-            color: #475569;
-        }
-    </style>
-</head>
-<body>
-    <div class="header-top">
-        <div>
-            <h2 style="margin: 0;">SARINA STORE</h2>
-            <small>MANAJEMEN OPERASIONAL</small>
-        </div>
-        <div class="last-update">
-            Last Updated Stok: <strong><%= lastUpdate %></strong> | Last Update Kemasan: <strong><%= lastUpdatePack %></strong>
-        </div>
-    </div>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 
-    <!-- NAVBAR MENU -->
-    <nav class="navbar">
-        <button type="button" class="nav-btn active" data-tab="tab-stok-produk">STOK PRODUK</button>
-        <button type="button" class="nav-btn" data-tab="tab-pengiriman">PENGIRIMAN</button>
-        <button type="button" class="nav-btn" data-tab="tab-stok-kemasan">STOK KEMASAN</button>
-        <button type="button" class="nav-btn" data-tab="tab-exp-date-kemasan">EXP DATE KEMASAN</button>
-    </nav>
+<title>SARINA STORE | OPERASIONAL</title>
 
-    <!-- 1. TAB STOK PRODUK -->
-    <section id="tab-stok-produk" class="tab-panel active">
-        <h3>STOK PRODUK</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>PRODUK</th>
-                    <th>QTY</th>
-                    <th>STATUS</th>
-                </tr>
-            </thead>
-            <tbody>
-                <% stocks.forEach(item => { %>
-                    <tr>
-                        <td><%= item.nama %></td>
-                        <td><%= item.display %></td>
-                        <td><%= item.statusTxt %></td>
-                    </tr>
-                <% }) %>
-            </tbody>
-        </table>
-    </section>
+<link rel="icon" type="image/png" href="/logo.png?v=1.6">
 
-    <!-- 2. TAB PENGIRIMAN -->
-    <section id="tab-pengiriman" class="tab-panel">
-        <h3>PENGIRIMAN</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>TANGGAL</th>
-                    <th>SPX</th>
-                    <th>JNE</th>
-                    <th>JNT</th>
-                    <th>SAME DAY</th>
-                    <th>TOTAL</th>
-                </tr>
-            </thead>
-            <tbody>
-                <% shippingAll.forEach(ship => { %>
-                    <tr>
-                        <td><%= ship.tgl %></td>
-                        <td><%= ship.spx %></td>
-                        <td><%= ship.jne %></td>
-                        <td><%= ship.jnt %></td>
-                        <td><%= ship.sd %></td>
-                        <td><%= ship.tot %></td>
-                    </tr>
-                <% }) %>
-            </tbody>
-        </table>
-    </section>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- 3. TAB STOK KEMASAN -->
-    <section id="tab-stok-kemasan" class="tab-panel">
-        <h3>STOK KEMASAN</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>PRODUCT</th>
-                    <% packHeaders.forEach(head => { %>
-                        <th><%= head %></th>
-                    <% }) %>
-                </tr>
-            </thead>
-            <tbody>
-                <% packagingAll.forEach(pack => { %>
-                    <tr>
-                        <td><strong><%= pack.nama %></strong></td>
-                        <% pack.listVarian.forEach(varianHTML => { %>
-                            <td><%- varianHTML %></td>
-                        <% }) %>
-                    </tr>
-                <% }) %>
-            </tbody>
-        </table>
-    </section>
+<style>
 
-    <!-- 4. TAB EXP DATE KEMASAN -->
-    <section id="tab-exp-date-kemasan" class="tab-panel">
-        <h3>EXP DATE KEMASAN</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>PRODUCT</th>
-                    <th>EXP. DATE</th>
-                </tr>
-            </thead>
-            <tbody>
-                <% expDateKemasan.forEach(exp => { %>
-                    <tr>
-                        <td><strong><%= exp.nama %></strong></td>
-                        <td><%= exp.expDate %></td>
-                    </tr>
-                <% }) %>
-            </tbody>
-        </table>
-    </section>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
 
-    <script>
-        const buttons = document.querySelectorAll('.nav-btn');
-        const panels = document.querySelectorAll('.tab-panel');
+body{
+    background:#f1f5f9;
+    font-family:'Inter',sans-serif;
+    color:#1e293b;
+    padding-bottom:30px;
+    font-size:.82rem;
+}
 
-        buttons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const targetId = btn.getAttribute('data-tab');
+.container{
+    max-width:900px;
+    padding:6px;
+}
 
-                buttons.forEach(b => b.classList.remove('active'));
-                panels.forEach(p => p.classList.remove('active'));
+/* NAVIGATION */
+.nav-custom{
+    background:white;
+    border-radius:50px;
+    padding:3px;
+    border:1px solid #e2e8f0;
+    display:flex;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    width:100%;
+    justify-content:center;
+    gap:2px;
+}
 
-                btn.classList.add('active');
-                const targetPanel = document.getElementById(targetId);
-                if (targetPanel) {
-                    targetPanel.classList.add('active');
-                }
-            });
-        });
-    </script>
-</body>
-</html>
+.nav-custom::-webkit-scrollbar{
+    display:none;
+}
+
+.nav-link{
+    border-radius:50px;
+    color:#64748b;
+    font-weight:700;
+    padding:5px 9px;
+    font-size:.58rem;
+    border:none;
+    white-space:nowrap;
+    flex-shrink:0;
+}
+
+.nav-link.active{
+    background:#2563eb !important;
+    color:white !important;
+}
+
+/* CARD */
+.card-main{
+    background:white;
+    border-radius:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.05);
+    margin-bottom:12px;
+    overflow:hidden;
+}
+
+.content-section{
+    display:none;
+}
+
+.content-section.active{
+    display:block;
+}
+
+/* STOK COLOR */
+.stok-merah{
+    background-color:#fee2e2 !important;
+    color:#dc2626 !important;
+    font-weight:800;
+}
+
+.stok-kuning{
+    background-color:#fef3c7 !important;
+    color:#d97706 !important;
+    font-weight:800;
+}
+
+.stok-kuning-keras{
+    background-color:#fde68a !important;
+    color:#92400e !important;
+    font-weight:800;
+}
+
+.stok-ijo{
+    background-color:#dcfce7 !important;
+    color:#16a34a !important;
+    font-weight:800;
+}
+
+/* =========================================
+   SHIPPING TABLE
+========================================= */
+
+.head-ship th{
+    background:#000 !important;
+    color:white !important;
+
+    position:sticky;
+    top:0;
+    z-index:20;
+}
+
+#shipping .table-responsive{
+    max-height:500px;
+    overflow:auto;
+}
+
+#shipping tbody tr:nth-child(odd){
+    background:#f8fafc;
+}
+
+#shipping tbody tr:nth-child(even){
+    background:#eef2f7;
+}
+
+#shipping tbody tr:hover td{
+    background:#dbeafe !important;
+}
+
+/* =========================================
+   STOK PRODUK
+========================================= */
+
+.head-stok th{
+    background:#003153 !important;
+    color:white !important;
+
+    position:sticky;
+    top:0;
+    z-index:20;
+}
+
+#stocks .card-main{
+    max-height:500px;
+    overflow:auto;
+}
+
+#stocks tbody tr:nth-child(odd){
+    background:#f8fafc;
+}
+
+#stocks tbody tr:nth-child(even){
+    background:#eef2f7;
+}
+
+#stocks tbody tr:hover td{
+    background:#dbeafe !important;
+}
+
+/* =========================================
+   FREEZE HEADER PACKAGING
+========================================= */
+
+.table-container{
+    max-height:500px;
+    overflow:auto;
+    position:relative;
+}
+
+/* HEADER */
+.head-pack th{
+    background:#003153 !important;
+    color:white !important;
+    position:sticky;
+    top:0;
+    z-index:20;
+}
+
+/* HEADER GRAMASI HIJAU */
+.head-pack th:not(:first-child){
+    background:#166534 !important;
+    color:white !important;
+}
+
+/* HEADER PRODUCT TETAP BIRU */
+.head-pack th:first-child{
+    background:#003153 !important;
+    color:white !important;
+}
+
+/* FREEZE KOLOM PRODUCT */
+#packaging table td:first-child,
+#packaging table th:first-child{
+    position:sticky;
+    left:0;
+    z-index:10;
+    border-right:1px solid #dee2e6;
+}
+
+/* PRODUCT COLUMN SELANG SELING SAMAR */
+#packaging tbody tr:nth-child(odd) td:first-child{
+    background:#f8fafc !important;
+}
+
+#packaging tbody tr:nth-child(even) td:first-child{
+    background:#eef2f7 !important;
+}
+/* KOLOM STOK IKUT SELANG SELING */
+#packaging tbody tr:nth-child(odd) td:last-child{
+    background:#ffffff !important;
+}
+
+#packaging tbody tr:nth-child(even) td:last-child{
+    background:#f8fafc !important;
+}
+
+/* BIAR GAK KETIMPA */
+#packaging table thead th:first-child{
+    z-index:30;
+}
+
+/* HOVER TABLE */
+#packaging tbody tr:hover td{
+    background:#f1f5f9;
+    transition:.15s;
+}
+
+/* TAPI PRODUCT TETAP KELIHATAN */
+#packaging tbody tr:hover td:first-child{
+    background:#dbeafe !important;
+}
+
+/* =========================================
+   EXP DATE KEMASAN
+========================================= */
+
+.head-exp th{
+    background:#003153 !important;
+    color:white !important;
+    position:sticky;
+    top:0;
+    z-index:20;
+}
+
+#expdate .card-main{
+    max-height:500px;
+    overflow:auto;
+}
+
+#expdate tbody tr:nth-child(odd) td{
+    background:#f8fafc;
+}
+
+#expdate tbody tr:nth-child(even) td{
+    background:#eef2f7;
+}
+
+#expdate tbody tr:hover td{
+    background:#dbeafe !important;
+}
+
+/* TABLE */
+th{
+    font-size:.55rem;
+    padding:8px !important;
+    text-transform:uppercase;
+    white-space:nowrap;
+}
+
+td{
+    padding:7px !important;
+    vertical-align:middle;
+    font-size:.62rem;
+}
+
+/* BADGE */
+.badge-status{
+    padding:3px 7px;
+    border-radius:50px;
+    font-size:.5rem;
+    font-weight:800;
+    display:inline-block;
+}
+
+.bg-out{
+    background:#fee2e2;
+    color:#dc2626;
+}
+
+.bg-low{
+    background:#fef3c7;
+    color:#d97706;
+}
+
+.bg-tersedia{
+    background:#dcfce7;
+    color:#16a34a;
+}
+
+/* HOVER STOK PRODUK */
+#stocks tbody tr{
+    transition:.15s;
+    cursor:pointer;
+}
+
+#stocks tbody tr:hover td{
+    background:#eff6ff !important;
+}
+
+/* EFEK SENTUH HP */
+#stocks tbody tr:active td{
+    background:#dbeafe !important;
+}
+
+.filter-box{
+    background:#f8fafc;
+    padding:10px;
+    border-radius:10px;
+    margin:10px;
+    border:1px solid #e2e8f0;
+}
+
+.btn-toggle{
+    font-size:.6rem;
+    font-weight:700;
+    color:#2563eb;
+    background:none;
+    border:none;
+    margin:5px 10px;
+    text-decoration:underline;
+}
+
+/* LOGO */
+.logo-sarina{
+    width:65px;
+    height:auto;
+    margin-bottom:5px;
+}
+
+h1{
+    font-size:1.2rem !important;
+    font-weight:800;
+    margin:0;
+}
+
+.sub-title{
+    font-size:.55rem;
+    color:#64748b;
+    font-weight:600;
+    letter-spacing:1px;
+}
+
+/* =========================================
+   CATATAN PERINGATAN KEMASAN
+========================================= */
+
+.notice-pack-box {
+    background-color: #fefce8;
+    border: 1px solid #fef08a;
+    border-radius: 12px;
+    padding: 10px 14px;
+    max-width: 760px;
+    margin: 0 auto 12px;
+    text-align: left;
+    font-size: 0.65rem;
+    color: #854d0e;
+    line-height: 1.4;
+}
+
+.notice-pack-box strong {
+    color: #713f12;
+}
+
+/* =========================================
+   CARD SUMMARY STOK PRODUK (RINGKASAN STOK)
+========================================= */
+
+.prod-stock-card{
+    background:white;
+    border:1px solid #cbd5e1;
+    border-radius:12px;
+    box-shadow:0 2px 5px rgba(0,0,0,.04);
+    margin:0 auto 12px;
+    max-width:900px;
+    width:100%;
+    overflow:hidden;
+}
+
+.prod-stock-header{
+    text-align:center;
+    padding:10px 14px;
+    background:linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    border-bottom:1px solid #e2e8f0;
+}
+
+.prod-stock-title{
+    font-size:.7rem;
+    font-weight:800;
+    color:#0f172a;
+    letter-spacing:.8px;
+    text-transform:uppercase;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+}
+
+.prod-stock-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+}
+
+.prod-stock-col{
+    padding:8px 12px;
+}
+
+.prod-stock-col:first-child{
+    border-right:1px solid #e2e8f0;
+    background:#fafafa;
+}
+
+.prod-stock-col:last-child{
+    background:#fafafa;
+}
+
+.prod-col-title{
+    font-size:.6rem;
+    font-weight:800;
+    margin-bottom:6px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+
+.prod-col-title.merah{ color:#dc2626; }
+.prod-col-title.kuning{ color:#d97706; }
+
+.prod-badge-count{
+    font-size:.52rem;
+    padding:1px 6px;
+    border-radius:50px;
+    color:white;
+}
+
+.prod-badge-count.merah{ background:#dc2626; }
+.prod-badge-count.kuning{ background:#d97706; }
+
+.prod-stock-empty{
+    font-size:.58rem;
+    color:#cbd5e1;
+    font-style:italic;
+    padding:4px 0;
+    display:block;
+}
+
+.prod-stock-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    padding:5px 8px;
+    border-radius:6px;
+    margin-bottom:2px;
+    border-bottom:1px solid rgba(0,0,0,.03);
+}
+
+/* SELANG SELING BARIS PRODUK */
+.prod-stock-row:nth-child(odd) {
+    background: #ffffff;
+}
+
+.prod-stock-row:nth-child(even) {
+    background: #f1f5f9;
+}
+
+.prod-stock-row:last-child{
+    border-bottom:none;
+}
+
+.prod-stock-name{
+    font-size:.62rem;
+    font-weight:700;
+    color:#334155;
+    word-break:break-word;
+}
+
+.prod-stock-val{
+    font-size:.6rem;
+    font-weight:800;
+    white-space:nowrap;
+}
+
+.prod-stock-val.merah{ color:#dc2626; }
+.prod-stock-val.kuning{ color:#d97706; }
+
+/* =========================================
+   STOK MENIPIS - KEMASAN
+========================================= */
+
+.lowstock-card{
+    background:white;
+    border:1px solid #fecdd3;
+    border-radius:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.05);
+    margin:0 auto 12px;
+    max-width:760px;
+    width:100%;
+    overflow:hidden;
+}
+
+.lowstock-header{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 12px;
+    background:#fff1f2;
+    border-bottom:1px solid #ffe4e6;
+}
+
+.lowstock-title{
+    font-weight:800;
+    color:#e11d48;
+    font-size:.66rem;
+}
+
+.lowstock-count{
+    background:#e11d48;
+    color:white;
+    font-size:.55rem;
+    font-weight:800;
+    padding:2px 7px;
+    border-radius:50px;
+}
+
+.lowstock-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+}
+
+.lowstock-col{
+    padding:6px;
+    background:#fafafa;
+}
+
+.lowstock-col:first-child{
+    border-right:1px solid #e2e8f0;
+}
+
+.lowstock-empty{
+    font-size:.58rem;
+    color:#cbd5e1;
+    font-style:italic;
+    padding:6px 0;
+    display:block;
+}
+
+.lowstock-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:8px;
+    padding:6px 8px;
+    border-radius:6px;
+    margin-bottom:2px;
+    border-bottom:1px solid rgba(0,0,0,.03);
+}
+
+/* SELANG SELING BARIS KEMASAN */
+.lowstock-row:nth-child(odd) {
+    background: #ffffff;
+}
+
+.lowstock-row:nth-child(even) {
+    background: #f1f5f9;
+}
+
+.lowstock-row:last-child{
+    border-bottom:none;
+}
+
+.lowstock-left{
+    display:flex;
+    align-items:flex-start;
+    gap:6px;
+    min-width:0;
+}
+
+.lowstock
