@@ -236,6 +236,35 @@ body{
     background:#dbeafe !important;
 }
 
+/* =========================================
+   EXP DATE KEMASAN
+========================================= */
+
+.head-exp th{
+    background:#003153 !important;
+    color:white !important;
+    position:sticky;
+    top:0;
+    z-index:20;
+}
+
+#expdate .card-main{
+    max-height:500px;
+    overflow:auto;
+}
+
+#expdate tbody tr:nth-child(odd) td{
+    background:#f8fafc;
+}
+
+#expdate tbody tr:nth-child(even) td{
+    background:#eef2f7;
+}
+
+#expdate tbody tr:hover td{
+    background:#dbeafe !important;
+}
+
 /* TABLE */
 th{
     font-size:.55rem;
@@ -605,19 +634,22 @@ h1{
     padding:0 2px;
 }
 
-#searchPack{
+#searchPack,
+#searchExp{
     border-radius:10px;
     border:1px solid #e2e8f0;
     font-size:.68rem;
     padding:8px 12px;
 }
 
-#searchPack:focus{
+#searchPack:focus,
+#searchExp:focus{
     box-shadow:0 0 0 .2rem rgba(37,99,235,.15);
     border-color:#2563eb;
 }
 
-#packEmptyMsg{
+#packEmptyMsg,
+#expEmptyMsg{
     font-size:.65rem;
 }
 
@@ -736,23 +768,30 @@ h1{
         <ul class="nav nav-pills nav-custom mt-2">
 
             <li class="nav-item">
-                <button class="nav-link active"
+                <button type="button" class="nav-link active"
                     onclick="openMenu('stocks', this)">
                     STOK PRODUK
                 </button>
             </li>
 
             <li class="nav-item">
-                <button class="nav-link"
+                <button type="button" class="nav-link"
                     onclick="openMenu('shipping', this)">
                     PENGIRIMAN
                 </button>
             </li>
 
             <li class="nav-item">
-                <button class="nav-link"
+                <button type="button" class="nav-link"
                     onclick="openMenu('packaging', this)">
                     STOK KEMASAN
+                </button>
+            </li>
+
+            <li class="nav-item">
+                <button type="button" class="nav-link"
+                    onclick="openMenu('expdate', this)">
+                    EXP DATE KEMASAN
                 </button>
             </li>
 
@@ -766,22 +805,17 @@ h1{
         <div class="text-center mb-3">
             <small class="text-muted fw-bold">
                 Last Updated:
-                <%= lastUpdate %>
+                <%= typeof lastUpdate !== 'undefined' ? lastUpdate : '-' %>
             </small>
         </div>
 
         <%
-        /* ==========================================
-           HITUNG PRODUK HABIS (<=0) & MENIPIS (< 3 ATAU MENGANDUNG "KG")
-        ========================================== */
         let prodHabis = [];
         let prodMenipis = [];
 
-        if (typeof stocks !== 'undefined' && stocks) {
+        if (typeof stocks !== 'undefined' && Array.isArray(stocks)) {
             stocks.forEach(s => {
-                let rawQty = s.display ? s.display.toString().trim() : "0";
-                
-                // Cek apakah ada teks "kg" (case-insensitive, e.g. kg, Kg, KG, 7kg, 10 Kg)
+                let rawQty = s && s.display ? s.display.toString().trim() : "0";
                 let isKg = /kg/i.test(rawQty);
 
                 let qtyFix = rawQty
@@ -796,7 +830,6 @@ h1{
                 if (qtyNum <= 0 && !isKg) {
                     prodHabis.push({ nama: s.nama, display: s.display || '0' });
                 } else if (qtyNum < 3 || isKg) {
-                    // Jika < 3 ATAU ada tulisan KG, otomatis masuk ke Stok Menipis
                     prodMenipis.push({ nama: s.nama, display: s.display });
                 }
             });
@@ -810,7 +843,6 @@ h1{
             </div>
 
             <div class="prod-stock-grid">
-                <!-- KOLOM KIRI: STOK HABIS (0) -->
                 <div class="prod-stock-col">
                     <div class="prod-col-title merah">
                         <span>🔴 STOK HABIS</span>
@@ -829,7 +861,6 @@ h1{
                     <% } %>
                 </div>
 
-                <!-- KOLOM KANAN: STOK MENIPIS (< 3 ATAU KG) -->
                 <div class="prod-stock-col">
                     <div class="prod-col-title kuning">
                         <span>🟡 STOK RENDAH (di bawah 3 box/sack) </span>
@@ -877,7 +908,7 @@ h1{
 
                 <tbody>
 
-                    <% if (typeof stocks !== 'undefined' && stocks) {
+                    <% if (typeof stocks !== 'undefined' && Array.isArray(stocks)) {
                         stocks.forEach(s => { %>
 
                     <tr class="border-bottom">
@@ -893,16 +924,14 @@ h1{
                         <td class="text-end pe-3">
 
                         <%
-                            let rawQty = s.display ? s.display.toString().trim() : "0";
+                            let rawQty = s && s.display ? s.display.toString().trim() : "0";
                             let isKg = /kg/i.test(rawQty);
 
-                            // convert pecahan unicode
                             let qtyFix = rawQty
                                 .replace(/½/g, '.5')
                                 .replace(/¼/g, '.25')
                                 .replace(/¾/g, '.75');
 
-                            // ambil angka
                             qtyFix = qtyFix.replace(/[^0-9.]/g, '');
 
                             let qtyNum = parseFloat(qtyFix);
@@ -949,7 +978,7 @@ h1{
 
         <div class="card-main">
 
-            <button class="btn-toggle"
+            <button type="button" class="btn-toggle"
                 onclick="toggleFull('tableShip', this)">
 
                 + FILTER & LIHAT SEMUA
@@ -1040,7 +1069,7 @@ h1{
 
                     <tbody>
 
-                        <% if (typeof shippingAll !== 'undefined' && shippingAll) {
+                        <% if (typeof shippingAll !== 'undefined' && Array.isArray(shippingAll)) {
                             shippingAll.forEach((k, i) => { %>
 
                         <tr class="row-data border-bottom"
@@ -1085,24 +1114,23 @@ h1{
             </small>
         </div>
 
-        <!-- CATATAN KHUSUS STOK KEMASAN -->
         <div class="notice-pack-box">
             ⚠️ <strong>Catatan:</strong> Perbedaan stok fisik dan sistem dapat terjadi apabila terdapat data yang belum diinput oleh petugas packing.
         </div>
 
         <%
-        /* ==========================================
-           HITUNG STOK MENIPIS KEMASAN (<= 3 ATAU MENGANDUNG "KG")
-        ========================================== */
         let lowStockPack = [];
+        let safeHeaders = (typeof packHeaders !== 'undefined' && Array.isArray(packHeaders)) ? packHeaders : [];
 
-        if (typeof packagingAll !== 'undefined' && packagingAll) {
+        if (typeof packagingAll !== 'undefined' && Array.isArray(packagingAll)) {
 
             packagingAll.forEach(p => {
 
+                if (!p || !Array.isArray(p.listVarian)) return;
+
                 p.listVarian.forEach((val, i) => {
 
-                    let ukuran = packHeaders[i];
+                    let ukuran = safeHeaders[i] || '';
 
                     if(
                         val &&
@@ -1164,7 +1192,6 @@ h1{
 
             <div class="lowstock-grid">
 
-                <!-- KOLOM KIRI -->
                 <div class="lowstock-col">
                     <% lowStockPackKiri.forEach(item => { %>
                     <div class="lowstock-row">
@@ -1184,7 +1211,6 @@ h1{
                     <% }) %>
                 </div>
 
-                <!-- KOLOM KANAN -->
                 <div class="lowstock-col">
                     <% if (lowStockPackKanan.length === 0) { %>
                         <span class="lowstock-empty">-</span>
@@ -1213,7 +1239,6 @@ h1{
 
         <% } %>
 
-        <!-- SEARCH KEMASAN -->
         <div class="search-pack-wrap">
             <input type="text"
                 id="searchPack"
@@ -1250,15 +1275,16 @@ h1{
                 <tbody>
 
                 <%
-                if (typeof packagingAll !== 'undefined' && packagingAll) {
+                if (typeof packagingAll !== 'undefined' && Array.isArray(packagingAll)) {
 
                     packagingAll.forEach(p => {
 
                         let isi = '';
+                        let varianArr = Array.isArray(p.listVarian) ? p.listVarian : [];
 
-                        p.listVarian.forEach((val, i) => {
+                        varianArr.forEach((val, i) => {
 
-                            let ukuran = packHeaders[i];
+                            let ukuran = safeHeaders[i] || '';
 
                             if(
                                 val &&
@@ -1339,7 +1365,7 @@ h1{
                         });
                 %>
 
-                <tr class="row-pack" data-nama="<%= p.nama.toLowerCase() %>">
+                <tr class="row-pack" data-nama="<%= (p.nama || '').toLowerCase() %>">
 
                     <td class="fw-bold text-uppercase align-middle text-center"
                         style="
@@ -1391,6 +1417,92 @@ h1{
 
     </div>
 
+    <!-- EXP DATE KEMASAN -->
+    <div id="expdate" class="content-section">
+
+        <div class="text-center mb-2">
+            <small class="text-muted fw-bold">
+                Last Updated:
+                <%= typeof lastUpdatePack !== 'undefined'
+                    ? lastUpdatePack
+                    : '-' %>
+            </small>
+        </div>
+
+        <div class="search-pack-wrap">
+            <input type="text"
+                id="searchExp"
+                class="form-control form-control-sm"
+                placeholder="🔍 Cari nama produk exp date kemasan..."
+                oninput="filterExpDate()">
+        </div>
+
+        <div class="card-main mx-auto"
+             style="
+            max-width:760px;
+            padding:0;
+            width:100%;
+             ">
+
+            <table class="table table-sm mb-0">
+
+                <thead class="head-exp">
+
+                    <tr>
+
+                        <th class="ps-3">
+                            PRODUCT
+                        </th>
+
+                        <th class="text-end pe-3">
+                            EXP. DATE
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                <%
+                let listExp = [];
+                if (typeof expDateKemasan !== 'undefined' && Array.isArray(expDateKemasan) && expDateKemasan.length > 0) {
+                    listExp = expDateKemasan;
+                } else if (typeof packagingAll !== 'undefined' && Array.isArray(packagingAll)) {
+                    listExp = packagingAll.map(p => ({ nama: p.nama, expDate: p.expDate || '-' }));
+                }
+
+                listExp.forEach(item => {
+                %>
+
+                    <tr class="border-bottom row-exp" data-nama="<%= ((item && item.nama) ? item.nama : '').toLowerCase() %>">
+
+                        <td class="ps-3 fw-bold text-uppercase">
+                            <%= (item && item.nama) ? item.nama : '-' %>
+                        </td>
+
+                        <td class="text-end pe-3 fw-bold">
+                            <%= (item && item.expDate) ? item.expDate : '-' %>
+                        </td>
+
+                    </tr>
+
+                <% }) %>
+
+                </tbody>
+
+            </table>
+
+            <div id="expEmptyMsg"
+                class="text-center text-muted py-3"
+                style="display:none;">
+                Data exp date kemasan tidak ditemukan.
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
 
 <script>
@@ -1403,10 +1515,14 @@ function openMenu(id, el){
     document.querySelectorAll('.nav-link')
         .forEach(l => l.classList.remove('active'));
 
-    document.getElementById(id)
-        .classList.add('active');
+    const targetSection = document.getElementById(id);
+    if (targetSection) {
+        targetSection.classList.add('active');
+    }
 
-    el.classList.add('active');
+    if (el) {
+        el.classList.add('active');
+    }
 }
 
 /* DEFAULT TAMPIL 10 DATA TERAKHIR */
@@ -1444,7 +1560,6 @@ function toggleFull(tableId, btn){
 
         btn.innerText = "- SEMBUNYIKAN";
 
-        /* MUNCULKAN FILTER */
         if(tableId === 'tableShip' && filterShip){
             filterShip.style.display = 'block';
         }
@@ -1456,12 +1571,10 @@ function toggleFull(tableId, btn){
         btn.innerText =
             "+ FILTER & LIHAT SEMUA";
 
-        /* SEMBUNYIKAN FILTER */
         if(tableId === 'tableShip' && filterShip){
             filterShip.style.display = 'none';
         }
 
-        /* RESET FILTER */
         if(document.getElementById('sM')){
             document.getElementById('sM').value = "";
         }
@@ -1529,6 +1642,40 @@ function filterPackaging(){
 
     const emptyMsg =
         document.getElementById('packEmptyMsg');
+
+    if(emptyMsg){
+        emptyMsg.style.display =
+            (visibleCount === 0) ? 'block' : 'none';
+    }
+}
+
+/* SEARCH EXP DATE KEMASAN */
+function filterExpDate(){
+
+    const keyword =
+        document.getElementById('searchExp').value
+            .toLowerCase().trim();
+
+    const rows =
+        document.querySelectorAll('#expdate .row-exp');
+
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+
+        const nama =
+            row.getAttribute('data-nama') || '';
+
+        const cocok =
+            nama.includes(keyword);
+
+        row.style.display = cocok ? '' : 'none';
+
+        if(cocok) visibleCount++;
+    });
+
+    const emptyMsg =
+        document.getElementById('expEmptyMsg');
 
     if(emptyMsg){
         emptyMsg.style.display =
