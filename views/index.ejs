@@ -37,8 +37,14 @@ body{
     flex-wrap:nowrap;
     overflow-x:auto;
     width:100%;
-    justify-content:center;
+    justify-content:flex-start;
     gap:2px;
+}
+
+@media (min-width: 768px){
+    .nav-custom{
+        justify-content:center;
+    }
 }
 
 .nav-custom::-webkit-scrollbar{
@@ -134,7 +140,7 @@ body{
 }
 
 /* =========================================
-   STOK PRODUK
+   STOK PRODUK (SARINA & HAYAT)
 ========================================= */
 
 .head-stok th{
@@ -146,20 +152,24 @@ body{
     z-index:20;
 }
 
-#stocks .card-main{
+#stocks .card-main,
+#hayat .card-main{
     max-height:500px;
     overflow:auto;
 }
 
-#stocks tbody tr:nth-child(odd){
+#stocks tbody tr:nth-child(odd),
+#hayat tbody tr:nth-child(odd){
     background:#f8fafc;
 }
 
-#stocks tbody tr:nth-child(even){
+#stocks tbody tr:nth-child(even),
+#hayat tbody tr:nth-child(even){
     background:#eef2f7;
 }
 
-#stocks tbody tr:hover td{
+#stocks tbody tr:hover td,
+#hayat tbody tr:hover td{
     background:#dbeafe !important;
 }
 
@@ -173,7 +183,6 @@ body{
     position:relative;
 }
 
-/* HEADER */
 .head-pack th{
     background:#003153 !important;
     color:white !important;
@@ -182,19 +191,16 @@ body{
     z-index:20;
 }
 
-/* HEADER GRAMASI HIJAU */
 .head-pack th:not(:first-child){
     background:#166534 !important;
     color:white !important;
 }
 
-/* HEADER PRODUCT TETAP BIRU */
 .head-pack th:first-child{
     background:#003153 !important;
     color:white !important;
 }
 
-/* FREEZE KOLOM PRODUCT */
 #packaging table td:first-child,
 #packaging table th:first-child{
     position:sticky;
@@ -203,7 +209,6 @@ body{
     border-right:1px solid #dee2e6;
 }
 
-/* PRODUCT COLUMN SELANG SELING SAMAR */
 #packaging tbody tr:nth-child(odd) td:first-child{
     background:#f8fafc !important;
 }
@@ -211,7 +216,7 @@ body{
 #packaging tbody tr:nth-child(even) td:first-child{
     background:#eef2f7 !important;
 }
-/* KOLOM STOK IKUT SELANG SELING */
+
 #packaging tbody tr:nth-child(odd) td:last-child{
     background:#ffffff !important;
 }
@@ -220,18 +225,15 @@ body{
     background:#f8fafc !important;
 }
 
-/* BIAR GAK KETIMPA */
 #packaging table thead th:first-child{
     z-index:30;
 }
 
-/* HOVER TABLE */
 #packaging tbody tr:hover td{
     background:#f1f5f9;
     transition:.15s;
 }
 
-/* TAPI PRODUCT TETAP KELIHATAN */
 #packaging tbody tr:hover td:first-child{
     background:#dbeafe !important;
 }
@@ -304,17 +306,19 @@ td{
 }
 
 /* HOVER STOK PRODUK */
-#stocks tbody tr{
+#stocks tbody tr,
+#hayat tbody tr{
     transition:.15s;
     cursor:pointer;
 }
 
-#stocks tbody tr:hover td{
+#stocks tbody tr:hover td,
+#hayat tbody tr:hover td{
     background:#eff6ff !important;
 }
 
-/* EFEK SENTUH HP */
-#stocks tbody tr:active td{
+#stocks tbody tr:active td,
+#hayat tbody tr:active td{
     background:#dbeafe !important;
 }
 
@@ -469,7 +473,6 @@ h1{
     border-bottom:1px solid rgba(0,0,0,.03);
 }
 
-/* SELANG SELING BARIS PRODUK */
 .prod-stock-row:nth-child(odd) {
     background: #ffffff;
 }
@@ -570,7 +573,6 @@ h1{
     border-bottom:1px solid rgba(0,0,0,.03);
 }
 
-/* SELANG SELING BARIS KEMASAN */
 .lowstock-row:nth-child(odd) {
     background: #ffffff;
 }
@@ -731,18 +733,21 @@ h1{
 }
 
 /* =========================================
-   SELANG SELING STOK PRODUK
+   SELANG SELING STOK PRODUK (SARINA & HAYAT)
 ========================================= */
 
-#stocks tbody tr:nth-child(odd) td{
+#stocks tbody tr:nth-child(odd) td,
+#hayat tbody tr:nth-child(odd) td{
     background:#f8fafc;
 }
 
-#stocks tbody tr:nth-child(even) td{
+#stocks tbody tr:nth-child(even) td,
+#hayat tbody tr:nth-child(even) td{
     background:#eef2f7;
 }
 
-#stocks tbody tr:hover td{
+#stocks tbody tr:hover td,
+#hayat tbody tr:hover td{
     background:#dbeafe !important;
 }
 
@@ -751,56 +756,35 @@ h1{
 
 <body>
 
-<div class="container">
+<%
+function renderStockSection(sectionId, labelBrand, stockArray) {
+    let prodHabis = [];
+    let prodMenipis = [];
 
-    <div class="text-center py-3">
+    if (typeof stockArray !== 'undefined' && Array.isArray(stockArray)) {
+        stockArray.forEach(s => {
+            let rawQty = s && s.display ? s.display.toString().trim() : "0";
+            let isKg = /kg/i.test(rawQty);
 
-        <img src="/logo.png"
-             alt="Logo Sarina"
-             class="logo-sarina">
+            let qtyFix = rawQty
+                .replace(/½/g, '.5')
+                .replace(/¼/g, '.25')
+                .replace(/¾/g, '.75')
+                .replace(/[^0-9.]/g, '');
 
-        <h1>SARINA STORE</h1>
+            let qtyNum = parseFloat(qtyFix);
+            if (isNaN(qtyNum)) qtyNum = 0;
 
-        <p class="sub-title">
-            MANAJEMEN OPERASIONAL
-        </p>
+            if (qtyNum <= 0 && !isKg) {
+                prodHabis.push({ nama: s.nama, display: s.display || '0' });
+            } else if (qtyNum < 3 || isKg) {
+                prodMenipis.push({ nama: s.nama, display: s.display });
+            }
+        });
+    }
+%>
 
-        <ul class="nav nav-pills nav-custom mt-2">
-
-            <li class="nav-item">
-                <button type="button" class="nav-link active"
-                    onclick="openMenu('stocks', this)">
-                    STOK PRODUK
-                </button>
-            </li>
-
-            <li class="nav-item">
-                <button type="button" class="nav-link"
-                    onclick="openMenu('shipping', this)">
-                    PENGIRIMAN
-                </button>
-            </li>
-
-            <li class="nav-item">
-                <button type="button" class="nav-link"
-                    onclick="openMenu('packaging', this)">
-                    STOK KEMASAN
-                </button>
-            </li>
-
-            <li class="nav-item">
-                <button type="button" class="nav-link"
-                    onclick="openMenu('expdate', this)">
-                    EXP DATE KEMASAN
-                </button>
-            </li>
-
-        </ul>
-
-    </div>
-
-    <!-- STOCK PRODUK -->
-    <div id="stocks" class="content-section active">
+    <div id="<%= sectionId %>" class="content-section <%= sectionId === 'stocks' ? 'active' : '' %>">
 
         <div class="text-center mb-3">
             <small class="text-muted fw-bold">
@@ -809,37 +793,10 @@ h1{
             </small>
         </div>
 
-        <%
-        let prodHabis = [];
-        let prodMenipis = [];
-
-        if (typeof stocks !== 'undefined' && Array.isArray(stocks)) {
-            stocks.forEach(s => {
-                let rawQty = s && s.display ? s.display.toString().trim() : "0";
-                let isKg = /kg/i.test(rawQty);
-
-                let qtyFix = rawQty
-                    .replace(/½/g, '.5')
-                    .replace(/¼/g, '.25')
-                    .replace(/¾/g, '.75')
-                    .replace(/[^0-9.]/g, '');
-
-                let qtyNum = parseFloat(qtyFix);
-                if (isNaN(qtyNum)) qtyNum = 0;
-
-                if (qtyNum <= 0 && !isKg) {
-                    prodHabis.push({ nama: s.nama, display: s.display || '0' });
-                } else if (qtyNum < 3 || isKg) {
-                    prodMenipis.push({ nama: s.nama, display: s.display });
-                }
-            });
-        }
-        %>
-
         <% if (prodHabis.length > 0 || prodMenipis.length > 0) { %>
         <div class="prod-stock-card">
             <div class="prod-stock-header">
-                <span class="prod-stock-title">📊 RINGKASAN STOK PRODUK</span>
+                <span class="prod-stock-title">📊 RINGKASAN STOK PRODUK <%= labelBrand %></span>
             </div>
 
             <div class="prod-stock-grid">
@@ -908,8 +865,8 @@ h1{
 
                 <tbody>
 
-                    <% if (typeof stocks !== 'undefined' && Array.isArray(stocks)) {
-                        stocks.forEach(s => { %>
+                    <% if (typeof stockArray !== 'undefined' && Array.isArray(stockArray)) {
+                        stockArray.forEach(s => { %>
 
                     <tr class="border-bottom">
 
@@ -972,6 +929,69 @@ h1{
         </div>
 
     </div>
+
+<% } %>
+
+<div class="container">
+
+    <div class="text-center py-3">
+
+        <img src="/logo.png"
+             alt="Logo Sarina"
+             class="logo-sarina">
+
+        <h1>SARINA STORE</h1>
+
+        <p class="sub-title">
+            MANAJEMEN OPERASIONAL
+        </p>
+
+        <ul class="nav nav-pills nav-custom mt-2">
+
+            <li class="nav-item">
+                <button type="button" class="nav-link active"
+                    onclick="openMenu('stocks', this)">
+                    STOK PRODUK SARINA
+                </button>
+            </li>
+
+            <li class="nav-item">
+                <button type="button" class="nav-link"
+                    onclick="openMenu('hayat', this)">
+                    STOK PRODUK HAYAT
+                </button>
+            </li>
+
+            <li class="nav-item">
+                <button type="button" class="nav-link"
+                    onclick="openMenu('shipping', this)">
+                    PENGIRIMAN
+                </button>
+            </li>
+
+            <li class="nav-item">
+                <button type="button" class="nav-link"
+                    onclick="openMenu('packaging', this)">
+                    STOK KEMASAN
+                </button>
+            </li>
+
+            <li class="nav-item">
+                <button type="button" class="nav-link"
+                    onclick="openMenu('expdate', this)">
+                    EXP DATE KEMASAN
+                </button>
+            </li>
+
+        </ul>
+
+    </div>
+
+    <!-- STOCK PRODUK SARINA -->
+    <%- renderStockSection('stocks', 'SARINA', typeof stocks !== 'undefined' ? stocks : []) %>
+
+    <!-- STOCK PRODUK HAYAT -->
+    <%- renderStockSection('hayat', 'HAYAT', typeof hayatStocks !== 'undefined' ? hayatStocks : []) %>
 
     <!-- SHIPPING -->
     <div id="shipping" class="content-section">
@@ -1665,13 +1685,16 @@ function filterExpDate(){
     }
 }
 
-/* EFEK KLIK STOK PRODUK */
-document.querySelectorAll('#stocks tbody tr')
+/* EFEK KLIK STOK PRODUK (SARINA & HAYAT) */
+document.querySelectorAll('#stocks tbody tr, #hayat tbody tr')
 .forEach(row => {
 
     row.addEventListener('click', () => {
 
-        document.querySelectorAll('#stocks tbody tr')
+        const parentTbody = row.closest('tbody');
+        if (!parentTbody) return;
+
+        parentTbody.querySelectorAll('tr')
             .forEach(r => r.classList.remove('selected'));
 
         row.classList.add('selected');
