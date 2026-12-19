@@ -39,10 +39,17 @@ body{
     width:100%;
     justify-content:center;
     gap:2px;
+    position:relative;
+    z-index:5;
 }
 
 .nav-custom::-webkit-scrollbar{
     display:none;
+}
+
+.nav-item{
+    position:relative;
+    z-index:6;
 }
 
 .nav-link{
@@ -54,19 +61,21 @@ body{
     border:none;
     white-space:nowrap;
     flex-shrink:0;
-    transition:background .2s ease, color .2s ease, transform .2s ease;
+    cursor:pointer;
+    pointer-events:auto;
+    position:relative;
+    z-index:7;
+    transition:background .2s ease, color .2s ease, box-shadow .2s ease;
 }
 
 @keyframes navPulse{
     0%, 100%{
-        opacity:1;
-        transform:scale(1);
-        box-shadow:0 0 0 0 rgba(37, 99, 235, 0.8), 0 0 8px rgba(59, 130, 246, 0.65);
+        box-shadow:0 0 0 0 rgba(37,99,235,.8), 0 0 8px rgba(59,130,246,.65);
+        filter:brightness(1);
     }
     50%{
-        opacity:.72;
-        transform:scale(1.03);
-        box-shadow:0 0 0 5px rgba(37, 99, 235, 0), 0 0 14px rgba(147, 197, 253, 0.95);
+        box-shadow:0 0 0 5px rgba(37,99,235,0), 0 0 14px rgba(147,197,253,.95);
+        filter:brightness(1.16);
     }
 }
 
@@ -90,7 +99,7 @@ body{
         border-radius:14px;
         padding:4px;
         gap:4px;
-        overflow-x:visible;
+        overflow:visible;
     }
 
     .nav-custom .nav-item{
@@ -112,7 +121,7 @@ body{
         width:100%;
         border-radius:10px;
         font-size:.5rem;
-        padding:5px 4px;
+        padding:6px 4px;
         text-align:center;
         white-space:normal;
         line-height:1.15;
@@ -799,425 +808,4 @@ h1{
 }
 
 </style>
-</head>
-
-<body>
-
-<div class="container">
-
-    <div class="text-center py-3">
-
-        <img src="/logo.png"
-             alt="Logo Sarina"
-             class="logo-sarina">
-
-        <h1>SARINA STORE</h1>
-
-        <p class="sub-title">
-            MANAJEMEN OPERASIONAL
-        </p>
-
-        <ul class="nav nav-pills nav-custom mt-2">
-
-            <li class="nav-item">
-                <button type="button" class="nav-link active"
-                    onclick="openMenu('stocks', this)">
-                    STOK PRODUK SARINA
-                </button>
-            </li>
-
-            <li class="nav-item">
-                <button type="button" class="nav-link"
-                    onclick="openMenu('hayat', this)">
-                    STOK PRODUK HAYAT
-                </button>
-            </li>
-
-            <li class="nav-item">
-                <button type="button" class="nav-link"
-                    onclick="openMenu('shipping', this)">
-                    PENGIRIMAN
-                </button>
-            </li>
-
-            <li class="nav-item">
-                <button type="button" class="nav-link"
-                    onclick="openMenu('packaging', this)">
-                    STOK KEMASAN
-                </button>
-            </li>
-
-            <li class="nav-item">
-                <button type="button" class="nav-link"
-                    onclick="openMenu('expdate', this)">
-                    EXP DATE KEMASAN
-                </button>
-            </li>
-
-        </ul>
-
-    </div>
-
-    <!-- STOCK PRODUK SARINA -->
-    <div id="stocks" class="content-section active">
-
-        <div class="text-center mb-3">
-            <small class="text-muted fw-bold">
-                Last Updated:
-                <%= typeof lastUpdate !== 'undefined' ? lastUpdate : '-' %>
-            </small>
-        </div>
-
-        <%
-        let prodHabis = [];
-        let prodMenipis = [];
-
-        if (typeof stocks !== 'undefined' && Array.isArray(stocks)) {
-            stocks.forEach(s => {
-                let rawQty = s && s.display ? s.display.toString().trim() : "0";
-                let isKg = /kg/i.test(rawQty);
-
-                let qtyFix = rawQty
-                    .replace(/½/g, '.5')
-                    .replace(/¼/g, '.25')
-                    .replace(/¾/g, '.75')
-                    .replace(/[^0-9.]/g, '');
-
-                let qtyNum = parseFloat(qtyFix);
-                if (isNaN(qtyNum)) qtyNum = 0;
-
-                if (qtyNum <= 0 && !isKg) {
-                    prodHabis.push({ nama: s.nama, display: s.display || '0' });
-                } else if (qtyNum < 3 || isKg) {
-                    prodMenipis.push({ nama: s.nama, display: s.display });
-                }
-            });
-        }
-        %>
-
-        <% if (prodHabis.length > 0 || prodMenipis.length > 0) { %>
-        <div class="prod-stock-card">
-            <div class="prod-stock-header">
-                <span class="prod-stock-title">📊 RINGKASAN STOK PRODUK SARINA</span>
-            </div>
-
-            <div class="prod-stock-grid">
-                <div class="prod-stock-col">
-                    <div class="prod-col-title merah">
-                        <span>🔴 STOK HABIS</span>
-                        <span class="prod-badge-count merah"><%= prodHabis.length %></span>
-                    </div>
-
-                    <% if (prodHabis.length === 0) { %>
-                        <span class="prod-stock-empty">Tidak ada produk habis</span>
-                    <% } else { %>
-                        <% prodHabis.forEach(item => { %>
-                            <div class="prod-stock-row">
-                                <span class="prod-stock-name"><%= item.nama %></span>
-                                <span class="prod-stock-val merah"><%= item.display %></span>
-                            </div>
-                        <% }) %>
-                    <% } %>
-                </div>
-
-                <div class="prod-stock-col">
-                    <div class="prod-col-title kuning">
-                        <span>🟡 STOK RENDAH (di bawah 3 box/sack) </span>
-                        <span class="prod-badge-count kuning"><%= prodMenipis.length %></span>
-                    </div>
-
-                    <% if (prodMenipis.length === 0) { %>
-                        <span class="prod-stock-empty">Tidak ada stok menipis</span>
-                    <% } else { %>
-                        <% prodMenipis.forEach(item => { %>
-                            <div class="prod-stock-row">
-                                <span class="prod-stock-name"><%= item.nama %></span>
-                                <span class="prod-stock-val kuning"><%= item.display %></span>
-                            </div>
-                        <% }) %>
-                    <% } %>
-                </div>
-            </div>
-        </div>
-        <% } %>
-
-        <div class="card-main">
-
-            <table class="table table-sm mb-0">
-
-                <thead class="head-stok">
-
-                    <tr>
-
-                        <th class="ps-3">
-                            PRODUK
-                        </th>
-
-                        <th class="text-center">
-                            QTY
-                        </th>
-
-                        <th class="text-end pe-3">
-                            STATUS
-                        </th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    <% if (typeof stocks !== 'undefined' && Array.isArray(stocks)) {
-                        stocks.forEach(s => {
-                            let rawQty = s && s.display ? s.display.toString().trim() : "0";
-                            let isKg = /kg/i.test(rawQty);
-
-                            let qtyFix = rawQty
-                                .replace(/½/g, '.5')
-                                .replace(/¼/g, '.25')
-                                .replace(/¾/g, '.75')
-                                .replace(/[^0-9.]/g, '');
-
-                            let qtyNum = parseFloat(qtyFix);
-                            if (isNaN(qtyNum)) qtyNum = 0;
-                    %>
-
-                    <tr class="border-bottom">
-
-                        <td class="ps-3 fw-bold text-uppercase">
-                            <%= s.nama %>
-                        </td>
-
-                        <td class="text-center fw-bold">
-                            <%= s.display %>
-                        </td>
-
-                        <td class="text-end pe-3">
-                            <% if (qtyNum <= 0 && !isKg) { %>
-                                <span class="badge-status bg-out">HABIS</span>
-                            <% } else if (qtyNum < 3 || isKg) { %>
-                                <span class="badge-status bg-low">LOW</span>
-                            <% } else { %>
-                                <span class="badge-status bg-tersedia">READY</span>
-                            <% } %>
-                        </td>
-
-                    </tr>
-
-                    <% }) } %>
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </div>
-
-    <!-- STOCK PRODUK HAYAT -->
-    <div id="hayat" class="content-section">
-
-        <div class="text-center mb-3">
-            <small class="text-muted fw-bold">
-                Last Updated:
-                <%= typeof lastUpdate !== 'undefined' ? lastUpdate : '-' %>
-            </small>
-        </div>
-
-        <%
-        let hayatHabis = [];
-        let hayatMenipis = [];
-        const hayatArr = (typeof hayatStocks !== 'undefined' && Array.isArray(hayatStocks)) ? hayatStocks : [];
-
-        hayatArr.forEach(s => {
-            let rawQty = s && s.display ? s.display.toString().trim() : "0";
-            let isKg = /kg/i.test(rawQty);
-
-            let qtyFix = rawQty
-                .replace(/½/g, '.5')
-                .replace(/¼/g, '.25')
-                .replace(/¾/g, '.75')
-                .replace(/[^0-9.]/g, '');
-
-            let qtyNum = parseFloat(qtyFix);
-            if (isNaN(qtyNum)) qtyNum = 0;
-
-            if (qtyNum <= 0 && !isKg) {
-                hayatHabis.push({ nama: s.nama, display: s.display || '0' });
-            } else if (qtyNum < 3 || isKg) {
-                hayatMenipis.push({ nama: s.nama, display: s.display });
-            }
-        });
-        %>
-
-        <% if (hayatHabis.length > 0 || hayatMenipis.length > 0) { %>
-        <div class="prod-stock-card">
-            <div class="prod-stock-header">
-                <span class="prod-stock-title">📊 RINGKASAN STOK PRODUK HAYAT</span>
-            </div>
-
-            <div class="prod-stock-grid">
-                <div class="prod-stock-col">
-                    <div class="prod-col-title merah">
-                        <span>🔴 STOK HABIS</span>
-                        <span class="prod-badge-count merah"><%= hayatHabis.length %></span>
-                    </div>
-
-                    <% if (hayatHabis.length === 0) { %>
-                        <span class="prod-stock-empty">Tidak ada produk habis</span>
-                    <% } else { %>
-                        <% hayatHabis.forEach(item => { %>
-                            <div class="prod-stock-row">
-                                <span class="prod-stock-name"><%= item.nama %></span>
-                                <span class="prod-stock-val merah"><%= item.display %></span>
-                            </div>
-                        <% }) %>
-                    <% } %>
-                </div>
-
-                <div class="prod-stock-col">
-                    <div class="prod-col-title kuning">
-                        <span>🟡 STOK RENDAH (di bawah 3 box/sack) </span>
-                        <span class="prod-badge-count kuning"><%= hayatMenipis.length %></span>
-                    </div>
-
-                    <% if (hayatMenipis.length === 0) { %>
-                        <span class="prod-stock-empty">Tidak ada stok menipis</span>
-                    <% } else { %>
-                        <% hayatMenipis.forEach(item => { %>
-                            <div class="prod-stock-row">
-                                <span class="prod-stock-name"><%= item.nama %></span>
-                                <span class="prod-stock-val kuning"><%= item.display %></span>
-                            </div>
-                        <% }) %>
-                    <% } %>
-                </div>
-            </div>
-        </div>
-        <% } %>
-
-        <div class="card-main">
-
-            <table class="table table-sm mb-0">
-
-                <thead class="head-stok">
-
-                    <tr>
-
-                        <th class="ps-3">
-                            PRODUK
-                        </th>
-
-                        <th class="text-center">
-                            QTY
-                        </th>
-
-                        <th class="text-end pe-3">
-                            STATUS
-                        </th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    <% if (hayatArr.length === 0) { %>
-                        <tr>
-                            <td colspan="3" class="text-center text-muted py-3">
-                                Data stok Hayat belum tersedia.
-                            </td>
-                        </tr>
-                    <% } else {
-                        hayatArr.forEach(s => {
-                            let rawQty = s && s.display ? s.display.toString().trim() : "0";
-                            let isKg = /kg/i.test(rawQty);
-
-                            let qtyFix = rawQty
-                                .replace(/½/g, '.5')
-                                .replace(/¼/g, '.25')
-                                .replace(/¾/g, '.75')
-                                .replace(/[^0-9.]/g, '');
-
-                            let qtyNum = parseFloat(qtyFix);
-                            if (isNaN(qtyNum)) qtyNum = 0;
-                    %>
-
-                    <tr class="border-bottom">
-
-                        <td class="ps-3 fw-bold text-uppercase">
-                            <%= s.nama %>
-                        </td>
-
-                        <td class="text-center fw-bold">
-                            <%= s.display %>
-                        </td>
-
-                        <td class="text-end pe-3">
-                            <% if (qtyNum <= 0 && !isKg) { %>
-                                <span class="badge-status bg-out">HABIS</span>
-                            <% } else if (qtyNum < 3 || isKg) { %>
-                                <span class="badge-status bg-low">LOW</span>
-                            <% } else { %>
-                                <span class="badge-status bg-tersedia">READY</span>
-                            <% } %>
-                        </td>
-
-                    </tr>
-
-                    <% }) } %>
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </div>
-
-    <!-- SHIPPING -->
-    <div id="shipping" class="content-section">
-
-        <div class="card-main">
-
-            <button type="button" class="btn-toggle"
-                onclick="toggleFull('tableShip', this)">
-
-                + FILTER & LIHAT SEMUA
-
-            </button>
-
-            <div id="filterShip" style="display:none;">
-
-                <div class="filter-box">
-
-                    <div class="row g-2">
-
-                        <div class="col-6">
-
-                            <select id="sM"
-                                class="form-select form-select-sm"
-                                onchange="filterData('tableShip', 'sM', 'sY')">
-
-                                <option value="">Bulan</option>
-                                <option value="Jan">Jan</option>
-                                <option value="Feb">Feb</option>
-                                <option value="Mar">Mar</option>
-                                <option value="Apr">Apr</option>
-                                <option value="Mei">Mei</option>
-                                <option value="Jun">Jun</option>
-                                <option value="Jul">Jul</option>
-                                <option value="Agu">Agu</option>
-                                <option value="Sep">Sep</option>
-                                <option value="Okt">Okt</option>
-                                <option value="Nov">Nov</option>
-                                <option value="Des">Des</option>
-
-                            </select>
-
-                        </div>
-
-                        <div class="col-6">
-
-                            <select id="sY"
-                                class="form-select form-select-sm"
+</head
