@@ -27,39 +27,30 @@ body{
     padding:6px;
 }
 
-/* NAVIGATION */
+/* NAVIGATION (semua menu kelihatan, tanpa slide) */
 .nav-custom{
     background:white;
-    border-radius:50px;
-    padding:3px;
+    border-radius:18px;
+    padding:4px;
     border:1px solid #e2e8f0;
     display:flex;
-    flex-wrap:nowrap;
-    overflow-x:auto;
+    flex-wrap:wrap;
+    overflow:visible;
     width:100%;
-    justify-content:flex-start;
-    gap:2px;
-}
-
-@media (min-width: 768px){
-    .nav-custom{
-        justify-content:center;
-    }
-}
-
-.nav-custom::-webkit-scrollbar{
-    display:none;
+    justify-content:center;
+    gap:4px;
 }
 
 .nav-link{
     border-radius:50px;
     color:#64748b;
     font-weight:700;
-    padding:5px 9px;
+    padding:6px 10px;
     font-size:.58rem;
     border:none;
     white-space:nowrap;
     flex-shrink:0;
+    background:#f8fafc;
 }
 
 .nav-link.active{
@@ -674,7 +665,7 @@ h1{
 
     .nav-link{
         font-size:.52rem;
-        padding:4px 7px;
+        padding:5px 8px;
     }
 
     .logo-sarina{
@@ -1470,6 +1461,8 @@ function renderStockSection(sectionId, labelBrand, stockArray) {
                 let listExp = [];
                 if (typeof expDateKemasan !== 'undefined' && Array.isArray(expDateKemasan) && expDateKemasan.length > 0) {
                     listExp = expDateKemasan;
+                } else if (typeof expAll !== 'undefined' && Array.isArray(expAll) && expAll.length > 0) {
+                    listExp = expAll.map(e => ({ nama: e.nama, expDate: e.tglText }));
                 } else if (typeof packagingAll !== 'undefined' && Array.isArray(packagingAll)) {
                     listExp = packagingAll.map(p => ({ nama: p.nama, expDate: p.expDate || '-' }));
                 }
