@@ -1,5 +1,5 @@
 // ==========================================
-// FULL SCRIPT - BACKEND EXPRESS (+ EXP DATE KEMASAN)
+// FULL SCRIPT - BACKEND EXPRESS (+ STOK HAYAT & EXP DATE KEMASAN)
 // ==========================================
 
 const express = require('express');
@@ -38,28 +38,21 @@ function formatRP(angkaStr) {
 
 // HELPER FUNCTION: Ubah desimal ke pecahan ("2,5 ikat" -> "2 ½ ikat") & tambahkan penanda MERAH jika < 3
 function formatPecahanIkat(val) {
-    // 1. Kalau '-' atau kosong -> LEWATI (Kembalikan string kosong)
     if (!val || val === "-" || val.trim() === "" || val.trim() === "0") {
         return "";
     }
 
     let rawStr = val.toString().trim();
-
-    // Ambil kata satuan jika ada (contoh: "ikat", "pcs", "pack")
     let unitTxt = rawStr.replace(/[0-9.,-]/g, '').trim();
-
-    // Ambil angkanya saja
     let angkaBersih = rawStr.replace(/,/g, '.').replace(/[^0-9.-]/g, '');
     let num = parseFloat(angkaBersih);
 
-    // Jika bukan angka, kembalikan string aslinya
     if (isNaN(num)) return rawStr;
 
     let utuh = Math.floor(Math.abs(num));
     let sisa = Math.abs(num) - utuh;
     let pecahanTxt = "";
 
-    // Ubah desimal ke pecahan kecil Unicode
     if (Math.abs(sisa - 0.25) < 0.05) pecahanTxt = "¼";
     else if (Math.abs(sisa - 0.5) < 0.05) pecahanTxt = "½";
     else if (Math.abs(sisa - 0.75) < 0.05) pecahanTxt = "¾";
@@ -78,15 +71,41 @@ function formatPecahanIkat(val) {
         hasilAngka = prefix + utuh;
     }
 
-    // Gabungkan pecahan dengan kata satuan (Contoh: "2 ½ ikat")
     let teksHasil = hasilAngka + (unitTxt ? " " + unitTxt : "");
 
-    // Jika di bawah 3 (< 3), bungkus dengan tag span warna MERAH!
     if (num < 3) {
         return `<span class="text-merah-bold">${teksHasil}</span>`;
     } else {
         return `<span class="text-hijau-bold">${teksHasil}</span>`;
     }
+}
+
+// Helper parsing 1 blok tabel stok (bisa dipakai untuk SARINA maupun HAYAT)
+function parseStockBlock(lines, startRowIndex, colMap) {
+    return lines.slice(startRowIndex).map(l => {
+        const c = splitCSV(l);
+        const nama = (c[colMap.nama] || "").trim();
+        const qtyRaw = c[colMap.qty];
+        const qty = parseFloat((qtyRaw || "0").toString().replace(/,/g, '.'));
+        const safeQty = isNaN(qty) ? 0 : qty;
+
+        // Skip kalau baris header ulang / kosong
+        if (!nama || nama.toLowerCase() === "product" || nama.toLowerCase() === "hayat") {
+            return null;
+        }
+
+        let status = "TERSEDIA";
+        if (safeQty <= 0) status = "OUT OF STOCK";
+        else if (safeQty <= 2) status = "LOW";
+
+        return {
+            nama,
+            qty: safeQty,
+            satuan: (c[colMap.satuan] || "").trim(),
+            display: (c[colMap.display] || "0").trim(),
+            statusTxt: status
+        };
+    }).filter(Boolean);
 }
 
 app.get('/', async (req, res) => {
@@ -96,26 +115,37 @@ app.get('/', async (req, res) => {
         const urlR = "https://docs.google.com/spreadsheets/d/16N1Jpc11GUJyKqpyEvueKx0ccroVJfG-s6yP3DxxyX4/export?format=csv&gid=0";
         const urlP = "https://docs.google.com/spreadsheets/d/1CmfqkuK2w9GDuohbFIandJGLnlZMrwR-19m5hMA7E4E/export?format=csv&gid=0";
 
-        // Fetch data paralel kilat
         const [resS, resR, resP] = await Promise.all([
             axios.get(urlS).catch(err => { console.error("Error Stok:", err.message); return { data: "" }; }),
             axios.get(urlR).catch(err => { console.error("Error Ship:", err.message); return { data: "" }; }),
             axios.get(urlP).catch(err => { console.error("Error Pack:", err.message); return { data: "" }; })
         ]);
 
-        // 2. PARSING DATA TAB STOK PRODUK
+        // 2. PARSING DATA TAB STOK PRODUK (SARINA: A-D | HAYAT: F-I)
         let lastUpdate = "-";
         let stocks = [];
+        let hayatStocks = [];
+
         if (resS.data) {
             const linesS = resS.data.split(/\r?\n/);
             lastUpdate = splitCSV(linesS[0])[0] || "-";
-            stocks = linesS.slice(13).map(l => {
-                const c = splitCSV(l);
-                let status = "TERSEDIA";
-                if (parseFloat(c[1]) <= 0) status = "OUT OF STOCK";
-                else if (parseFloat(c[1]) <= 2) status = "LOW";
-                return { nama: c[0], qty: parseFloat(c[1]) || 0, display: c[3] || "0", statusTxt: status };
-            }).filter(i => i.nama);
+
+            // Sarina (Kolom A=0, B=1, C=2, D=3)
+            stocks = parseStockBlock(linesS, 13, {
+                nama: 0,
+                qty: 1,
+                satuan: 2,
+                display: 3
+            });
+
+            // Hayat (Kolom F=5, G=6, H=7, I=8) - sesuaikan startRow jika baris awalnya beda
+            const startRowHayat = 13;
+            hayatStocks = parseStockBlock(linesS, startRowHayat, {
+                nama: 5,
+                qty: 6,
+                satuan: 7,
+                display: 8
+            });
         }
 
         // 3. PARSING DATA TAB PENGIRIMAN
@@ -140,7 +170,6 @@ app.get('/', async (req, res) => {
                 .split(/\r?\n/)
                 .filter(line => line.trim() !== "");
 
-            // AMBIL LAST UPDATE DARI M2
             if (linesP.length > 1) {
                 const barisKedua = splitCSV(linesP[1]);
                 if (barisKedua[12] && barisKedua[12].trim() !== "") {
@@ -148,7 +177,6 @@ app.get('/', async (req, res) => {
                 }
             }
 
-            // AMBIL HEADER DARI ROW 1
             if (linesP.length > 0) {
                 const barisPertama = splitCSV(linesP[0]);
                 for (let h = 1; h < barisPertama.length; h++) {
@@ -158,7 +186,6 @@ app.get('/', async (req, res) => {
                 }
             }
 
-            // LOOP DATA PRODUK KEMASAN
             for (let i = 1; i < linesP.length; i++) {
                 const c = splitCSV(linesP[i]);
 
@@ -169,14 +196,10 @@ app.get('/', async (req, res) => {
                 for (let vIdx = 0; vIdx < packHeaders.length; vIdx++) {
                     let nilaiKolom = c[vIdx + 1];
                     let valClean = (nilaiKolom && nilaiKolom.trim() !== "") ? nilaiKolom.trim() : "-";
-
-                    // Kembalikan STRING murni HTML (tanpa objek)
                     let formattedHTML = formatPecahanIkat(valClean);
-
                     listVarian.push(formattedHTML);
                 }
 
-                // Kolom L = index 11 (Exp. date)
                 let expDateVal = (c[11] && c[11].trim() !== "") ? c[11].trim() : "-";
 
                 packagingAll.push({
@@ -200,6 +223,7 @@ app.get('/', async (req, res) => {
         // 5. RENDER KE VIEW
         res.render('index', {
             stocks,
+            hayatStocks,
             shippingAll,
             packagingAll,
             expDateKemasan,
